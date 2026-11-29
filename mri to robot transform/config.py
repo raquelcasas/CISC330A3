@@ -12,9 +12,14 @@ MARKER_POSITIONS_ROBOT_MM = np.array([
 ])
 
 ROBOT_DIAMETER_MM = 30.0
+ROBOT_RADIUS_MM = ROBOT_DIAMETER_MM / 2
 NEEDLE_ANGLE_DEG = 45.0
 RECTAL_WALL_THICKNESS_MM = 10.0
 MAX_PROSTATE_RADIUS_MM = 30.0
+# Assuming the prostate is directly adjacent to the rectal wall
+PROSTATE_CENTRE_DISTANCE_MM = (
+    ROBOT_RADIUS_MM + RECTAL_WALL_THICKNESS_MM + MAX_PROSTATE_RADIUS_MM
+)
 
 # ============================================================
 # TARGETING GEOMETRY
