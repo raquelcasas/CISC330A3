@@ -1,6 +1,6 @@
 # CISC330A3 · Tracking and visualization
 
-This covers two rubric sections, 29 marks in total. Each section has one script; the method, results and figures for both are on this page.
+This repo covers the two sections I worked on, worth 29 marks altogether. There is one main script for each section, and this README explains what I did, why I did it, and what results I got.
 
 | Section | Marks | Code | Result |
 |---|---:|---|---|
@@ -27,13 +27,13 @@ python targeting_workflow.py      # prints the target tables, writes the figure 
 python -m unittest -v             # four regression checks
 ```
 
-The tables on this page are copied from the output of those two scripts. [Figures by assignment question](figures/README.md)
+The tables below come directly from the output of the two scripts. [Figures by assignment question](figures/README.md)
 
-The saved plots were rendered with Python 3.14.2, NumPy 2.4.0, SciPy 1.16.3, and Matplotlib 3.10.8. A fresh install reproduced all 18 numerical rows with the versions selected by pip. Plot rendering can vary with Matplotlib versions.
+I generated the saved plots with Python 3.14.2, NumPy 2.4.0, SciPy 1.16.3, and Matplotlib 3.10.8. I also tested a fresh install and reproduced all 18 numerical rows with the versions selected by pip. The plots may look slightly different with other Matplotlib versions.
 
 ### Using the functions in another section
 
-From a teammate's script at the project root, import the functions directly. This example recovers the measured markers for the home scan and computes the theoretical shaft markers and tip for T1.
+A teammate can import the functions directly from another script in the project root. This example recovers the measured markers from the home scan, then calculates the expected shaft markers and tip for T1.
 
 ```python
 from marker_localization import DATA, localize, read_scan
@@ -65,21 +65,21 @@ Both marker arrays have shape `(3, 3)`. Rows are M1, M2, M3 and columns are X, Y
 | Case 3 · X +30°, then Z +15° | 3 | [X–Z rotation case](marker_localization.py#L165) · [Fit the scanner origin](marker_localization.py#L101) | [Coordinate errors and comparison of all three near-tied labelings](#case-3-results) · [Readout plot](figures/mri-marker-localization/case-3-x30-z15.png) |
 | Case 4 · X +30°, then Y +30° | 3 | [X–Y rotation case](marker_localization.py#L166) | [Predicted vs. measured M1–M3 and their errors](#case-4-results) · [Three distinct X peaks](figures/mri-marker-localization/case-4-x30-y30.png) |
 
-For each case, the program rotates the home geometry to generate ground truth, runs the same tracker on the corresponding CSV, and computes the 3D distance between each prediction and measurement. [Ground-truth calculation](marker_localization.py#L170) · [Measurement and error calculation](marker_localization.py#L219)
+For each case, I rotate the home geometry to get the expected positions, run the same tracker on the matching CSV, and calculate the 3D distance between each expected and measured point. [Ground-truth calculation](marker_localization.py#L170) · [Measurement and error calculation](marker_localization.py#L219)
 
 ### Frequency-encoding approach · 3 marks
 
-A magnetic-field gradient makes resonance frequency vary with position along the selected axis. Signal from markers at the same coordinate contributes at the same frequency, so their contributions can appear as a single peak. For example, a peak near −60 mm on the Y trace places a marker near the plane Y = −60 mm. Matching its X and Z peaks gives its 3D position. The CSV already supplies the position of every sample in millimetres.
+A magnetic-field gradient makes the resonance frequency change with position along the selected axis. This means a peak near −60 mm on the Y trace tells us that a marker is close to the plane Y = −60 mm. We can then match it with peaks on the X and Z traces to recover a 3D position. If multiple markers have the same coordinate on one axis, their signals can combine into a single peak. The CSV already gives the position of each sample in millimetres.
 
-The detector ([`detect_peaks`](marker_localization.py#L66)) smooths each trace with a Gaussian of width σ = 0.9 samples. It estimates the background from the median and the noise scale from 1.4826 times the median absolute deviation. Both peak prominence and height above the background must clear four noise scales, with a minimum threshold of 0.01. To estimate a center between samples, it takes a signal-weighted average within ±5 mm of the peak after subtracting the background. Adjacent windows split at their midpoint. This recovers the weak home Y peak for M3 at −10.51 mm.
+My detector ([`detect_peaks`](marker_localization.py#L66)) first smooths each trace with a Gaussian of width σ = 0.9 samples. I used the median to estimate the background and 1.4826 times the median absolute deviation to estimate the noise. A peak has to clear four noise scales in both prominence and height, with a minimum threshold of 0.01. I then use a signal-weighted average within ±5 mm to estimate the centre between samples. Neighbouring windows are split at their midpoint. This was enough to recover the weak home Y peak for M3 at −10.51 mm.
 
 ### Marker identification and reconstruction · 5 marks
 
-The scanner gives a set of peaks on each axis without marker names. The tracker ([`associate_markers`](marker_localization.py#L109), called from [`localize`](marker_localization.py#L146)) tries combinations of X, Y and Z peaks and checks whether the three resulting points form the robot's known triangle. A peak can belong to multiple markers. For example, all three home markers have X = 0, so one measured X peak supplies a coordinate for all three.
+The main difficulty is that the scanner gives us peaks on each axis, but it does not say which marker produced each peak. My tracker ([`associate_markers`](marker_localization.py#L109), called from [`localize`](marker_localization.py#L146)) tries different combinations of the X, Y and Z peaks and checks whether the three reconstructed points match the robot's known triangle. I also allow one peak to belong to more than one marker. For example, all three home markers have X = 0, so the same measured X peak has to be used for all three.
 
-The known distances are 60.00 mm for M1–M2, 94.34 mm for M1–M3, and 80.62 mm for M2–M3. A candidate is rejected if any distance differs by more than 10 mm. The remaining candidates are ranked by how well they reproduce both the distances and the measured peak areas. Each marker can have its own brightness, and markers at the same projected position contribute to the same peak area ([`signal_residual`](marker_localization.py#L91)). The score sums squared residuals using 2.5 mm for distances and 0.15 for per-axis area fractions as heuristic scales.
+The known distances are 60.00 mm for M1–M2, 94.34 mm for M1–M3, and 80.62 mm for M2–M3. I reject a candidate if any distance is off by more than 10 mm. I rank the remaining candidates using both their distance errors and how well they explain the measured peak areas. This matters because each marker can have a different brightness, while markers that overlap on one axis contribute to the same peak ([`signal_residual`](marker_localization.py#L91)). The score uses 2.5 mm for the distance scale and 0.15 for the per-axis area fractions. These are heuristic values that worked consistently across the four supplied scans.
 
-If scores differ by at most one unit, the tracker keeps the alternative assignments. All four test poses rotate about the scanner origin. Where that pivot is known, the tracker fits the robot pose for each assignment ([`inferred_origin`](marker_localization.py#L101)) and compares the resulting origin with scanner zero. It breaks the tie only if the best pivot distance beats the next by more than one sample (1 mm). The tracker can also run with an unknown pivot and flag the competing assignments.
+If two scores are within one unit, I keep both assignments instead of pretending the choice is certain. Since all four supplied poses rotate around the scanner origin, I can fit the robot pose for each assignment ([`inferred_origin`](marker_localization.py#L101)) and see which one gives an origin closest to zero. I only use that to break a tie when the difference is larger than one sample, or 1 mm. The tracker can still be used when the pivot is unknown; in that case it reports the competing assignments for the user to inspect.
 
 ### The four cases · 2 + 3 + 3 + 3 marks
 
@@ -171,7 +171,7 @@ A phantom is a physical model used to test the targeting procedure. Here it is r
 
 ### Target-specific inverse kinematics · 2 marks
 
-Inverse kinematics ([`inverse_kinematics`](targeting_workflow.py#L27)) starts with a desired tip position and works backward to the three joint settings. The rotation aims the needle toward the lesion around the shaft. Insertion covers the radial distance, and translation accounts for the remaining distance along Z.
+For the targeting section, I used inverse kinematics ([`inverse_kinematics`](targeting_workflow.py#L27)) to work backward from the desired tip position to the three robot settings. Rotation points the needle toward the lesion, insertion covers the radial distance from the shaft, and translation handles the remaining distance along Z.
 
 For target $(x,y,z)$, let $r=\sqrt{x^2+y^2}$ be its perpendicular distance from the shaft. The rotation $\theta$, insertion $s$, and translation $t$ satisfy
 
@@ -193,7 +193,7 @@ T2 and T3 need positive rotation because they lie on the other side of the home 
 
 ### Predicted marker positions · 2 marks
 
-M1, M2 and M3 are fixed to the shaft. For each target, their home coordinates are rotated about Z and then shifted by the shaft translation along Z ([`predicted_markers`](targeting_workflow.py#L41)). Insertion advances the tip while the shaft markers stay in their aimed positions. All coordinates are in the fixed MRI frame.
+M1, M2 and M3 are attached to the shaft, so insertion does not move them. For each target, I rotate their home coordinates around Z and then shift them by the shaft translation along Z ([`predicted_markers`](targeting_workflow.py#L41)). The needle tip then advances by the insertion distance while the markers stay in the aimed shaft position. All coordinates are reported in the fixed MRI frame.
 
 | Target | M1 XYZ (mm) | M2 XYZ (mm) | M3 XYZ (mm) |
 |---|---|---|---|
@@ -203,15 +203,19 @@ M1, M2 and M3 are fixed to the shaft. For each target, their home coordinates ar
 
 ### 3D scene and configurations · 2 marks
 
-The first panel shows the home position. The other three show the needle after insertion for T1, T2 and T3, all from the same viewpoint ([`plot_phantom`](targeting_workflow.py#L103)). Teal dots are shaft markers. Open circles are targets. The filled orange point is the forward-computed needle tip. The wireframe prostate has a 30 mm radius and an illustrative center of (0, −55, 50) mm.
+The first panel shows the robot at home, and the other three show the needle after insertion for T1, T2 and T3 from the same viewpoint ([`plot_phantom`](targeting_workflow.py#L103)). The teal dots are the shaft markers, the open circles are the targets, and the filled orange point is the tip calculated from the joint settings. I used a 30 mm radius and a centre of (0, −55, 50) mm for the prostate wireframe; it is there to make the geometry easier to understand rather than to represent patient data.
 
 ![Home and three targeting configurations with labeled markers and needle tips](figures/targeting-workflow/home-and-three-targets.png)
 
 ### Verification narrative · 2 marks
 
-Two MRI acquisitions answer different questions during the phantom experiment.
+I would use two MRI acquisitions during the phantom experiment because they answer two different questions.
 
 1. **Before insertion, verify the shaft pose.** After rotating and translating, acquire the three frequency-encoded marker readouts. Reconstruct M1–M3 and compare their scanner coordinates with the predicted marker positions for that target.
 2. **After insertion, verify the needle tip.** Advance the planned distance, acquire a new cross-sectional MRI image, identify the tip and the lesion, and measure their 3D separation.
 
-The simulation computes the tip from the joint settings ([`forward_tip`](targeting_workflow.py#L45)) and measures its distance to the supplied target. The largest distance is approximately 7.3 × 10⁻¹⁵ mm, consistent with floating-point rounding. This checks the ideal straight-needle geometry. The assignment supplies no post-insertion phantom scan from which to measure a physical placement error.
+As a final check, I calculate the tip again from the joint settings ([`forward_tip`](targeting_workflow.py#L45)) and measure its distance from the requested target. The largest error is about 7.3 × 10⁻¹⁵ mm, which is just floating-point rounding. This confirms that the inverse and forward calculations agree for the ideal straight-needle model. It does not prove that a real insertion would be this accurate, since the assignment does not include a post-insertion phantom scan.
+
+### Discussion and limitations
+
+Overall, the marker tracker recovered all 12 supplied marker positions with an RMS 3D error of 2.28 mm. Most of the remaining error comes from the finite sampling of the traces and from peaks that overlap when markers share, or nearly share, a coordinate. The targeting calculations reach all three targets exactly in the simulation, but that result assumes a rigid robot, perfect joint motion and a straight needle. A real experiment could also include calibration error, needle bending and movement of the phantom. The two-step MRI check described above would be needed to measure the actual placement error.
