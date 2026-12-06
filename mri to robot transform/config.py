@@ -35,3 +35,20 @@ LESION_DIAMETER_MM = 6.0
 RANDOM_SEED = 42
 NUM_TRIALS = 10000
 CONFIDENCE_LEVEL = 0.95
+
+# ============================================================
+# TARGETING ERROR SIMULATION
+# ============================================================
+
+RANDOM_SEED = 42
+
+NUM_WORKSPACE_TRIALS = 2000
+NUM_TRIALS = 10000
+
+CONFIDENCE_LEVEL = 0.95
+
+WORKSPACE_GRID_SPACING_MM = 2.0
+INITIAL_SIGMA_MM = 0.1
+SIGMA_STEP_MM = 0.05
+
+PROSTATE_CENTRE_Z_MM = 0.0
