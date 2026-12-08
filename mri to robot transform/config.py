@@ -29,14 +29,6 @@ ABLATION_DIAMETER_MM = 12.0
 LESION_DIAMETER_MM = 6.0
 
 # ============================================================
-# TARGETING GEOMETRY
-# ============================================================
-
-RANDOM_SEED = 42
-NUM_TRIALS = 10000
-CONFIDENCE_LEVEL = 0.95
-
-# ============================================================
 # TARGETING ERROR SIMULATION
 # ============================================================
 
@@ -49,6 +41,6 @@ CONFIDENCE_LEVEL = 0.95
 
 WORKSPACE_GRID_SPACING_MM = 2.0
 INITIAL_SIGMA_MM = 0.1
-SIGMA_STEP_MM = 0.05
+SIGMA_STEP_MM = 0.01
 
 PROSTATE_CENTRE_Z_MM = 0.0

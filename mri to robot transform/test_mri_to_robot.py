@@ -58,6 +58,15 @@ def test_translation():
 
     assert np.allclose(calculated_T, expected_T, atol = 1e-8)
 
+    # verify that the recovered rotation matrix is valid
+    R = calculated_T[:3, :3]
+    
+    # verify orthogonality
+    assert np.allclose(R.T @ R, np.eye(3), atol=1e-8)
+    
+    # verify that the rotation is proper (no reflection)
+    assert np.isclose(np.linalg.det(R), 1.0, atol=1e-8)
+
     # verify that the markers are correctly transformed
     transformed_markers = transform_points(markers_mri, calculated_T)
 
@@ -117,6 +126,15 @@ def test_rotation():
     print(np.round(calculated_T, 6))
     
     assert np.allclose(calculated_T, expected_T, atol = 1e-8)
+
+    # verify that the recovered rotation matrix is valid
+    R = calculated_T[:3, :3]
+    
+    # verify orthogonality
+    assert np.allclose(R.T @ R, np.eye(3), atol=1e-8)
+    
+    # verify that the rotation is proper (no reflection)
+    assert np.isclose(np.linalg.det(R), 1.0, atol=1e-8)
     
     # verify that the markers are correctly transformed
     transformed_markers = transform_points(markers_mri, calculated_T)
@@ -195,9 +213,19 @@ def test_rotation_and_translation():
     print(expected_T)
     print("\nCalculated transformation")
     print(np.round(calculated_T, 6))
-        
+
+    # verify that the calculated transformation matches the expected one
     assert np.allclose(calculated_T, expected_T, atol = 1e-8)
-        
+
+    # verify that the recovered rotation matrix is valid
+    R = calculated_T[:3, :3]
+
+    # verify orthogonality
+    assert np.allclose(R.T @ R, np.eye(3), atol=1e-8)
+
+    # verify that the rotation is proper (no reflection)
+    assert np.isclose(np.linalg.det(R), 1.0, atol=1e-8)
+
     # verify that the markers are correctly transformed
     transformed_markers = transform_points(markers_mri, calculated_T)
         
