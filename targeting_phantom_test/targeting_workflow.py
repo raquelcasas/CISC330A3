@@ -1,6 +1,6 @@
 """Phantom Targeting Workflow: ideal straight needle, coincident robot/MRI home frames.
 
-Run `python3 targeting_workflow.py` to print the joint settings and predicted
+From the project root, run `python -m targeting_phantom_test.targeting_workflow` to print the joint settings and predicted
 marker positions for T1-T3 and write figures/targeting-workflow/home-and-three-targets.png.
 """
 

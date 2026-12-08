@@ -724,23 +724,23 @@ A phantom is a physical model used to test the targeting procedure. Here it is r
 
 For the targeting section, we used inverse kinematics ([`inverse_kinematics`](targeting_phantom_test/targeting_workflow.py)) to work backward from the desired tip position to the three robot settings. Rotation points the needle toward the lesion, insertion covers the radial distance from the shaft, and translation handles the remaining distance along Z.
 
-For target $(x,y,z)$, let $r=\sqrt{x^2+y^2}$ be its perpendicular distance from the shaft. The rotation $\theta$, insertion $s$, and translation $t$ satisfy
+For target $(x,y,z)$, let $r=\sqrt{x^2+y^2}$ be its perpendicular distance from the shaft. The three joint settings are calculated as follows.
 
-$$
-\theta=\operatorname{atan2}(x,-y),\qquad
-s=\frac{r}{\sin 45^\circ},\qquad
-t=z-s\cos 45^\circ.
-$$
+| Joint setting | Formula | Unit |
+|---|---|---|
+| Rotation about the shaft | `θ = degrees(atan2(x, −y))` | degrees |
+| Insertion along the needle | `s = r / sin(45°)` | mm |
+| Translation along Z | `t = z − s × cos(45°)` | mm |
 
 The table reports insertion $s$ as distance along the needle. The page 2 handout diagram writes the unrotated tip as M4 = $(0,-d,d)$. At 45°, its per-axis depth is $d=s/\sqrt{2}$. For T1, 72.11 mm of needle travel gives a depth of 50.99 mm.
 
 | Target | Target XYZ (mm) | Translation (mm) | Rotation (°) | Insertion along needle (mm) | Forward tip XYZ (mm) | Tip error (mm) |
 |---|---|---:|---:|---:|---|---:|
 | T1 | (-10.00, -50.00, 55.00) | 4.01 | -11.31 | 72.11 | (-10.00, -50.00, 55.00) | 7.11e-15 |
-| T2 | (10.00, -60.00, 55.00) | -5.83 | 9.46 | 86.02 | (10.00, -60.00, 55.00) | 1.78e-15 |
+| T2 | (10.00, -60.00, 55.00) | -5.83 | 9.46 | 86.02 | (10.00, -60.00, 55.00) | 0.00e+00 |
 | T3 | (10.00, -55.00, 40.00) | -15.90 | 10.30 | 79.06 | (10.00, -55.00, 40.00) | 1.78e-15 |
 
-T2 and T3 need positive rotation because they lie on the other side of the home needle plane from T1.
+T2 and T3 need positive rotation because they lie on the other side of the home needle plane from T1. Tip errors at this scale can round to zero or a few quadrillionths of a millimetre across numerical libraries.
 
 ### Predicted marker positions · 2 marks
 

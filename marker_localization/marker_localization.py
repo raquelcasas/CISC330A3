@@ -1,6 +1,6 @@
 """MRI Marker Localization: recover M1-M3 from frequency-encoded readouts.
 
-Run `python3 marker_localization.py` to localize the four test cases, print the
+From the project root, run `python -m marker_localization.marker_localization` to localize the four test cases, print the
 validation tables, and write one plot per PDF case to figures/mri-marker-localization/.
 """
 
