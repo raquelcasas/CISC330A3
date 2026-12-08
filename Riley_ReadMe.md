@@ -17,47 +17,74 @@ These equations provide an analytical inverse solution without requiring numeric
 
 ### Ground-Truth Validation
 
-Three configurations were constructed and calculated independently using the derived equations to verify the implementation.
+Three configurations were constructed and calculated independently using the derived equations to verify the implementation. The configurations satisfy the calculated workspace limits and their resulting target positions lie within the assumed prostate sphere, centred at (0,-55,0) mm with a radius of 30 mm.
 
-![three cases](Robot_Kinematics/three_cases.jpeg)
-(see below for clearer breakdown):
+Case 1: Pure translation
 
-**Case 1: Pure translation**
+$$
+(t,\theta,d)=(-60,0^\circ,55\sqrt{2})
+$$
 
-
-$$(t,\theta,s)=(10,0^\circ,0)$$
-
-
-$$\mathbf{p}_{tip}=(0,0,10)\text{ mm}$$
-
-**Case 2: Pure rotation**
-
-
-$$(t,\theta,s)=(0,90^\circ,20)$$
-
-
-$$\mathbf{p}_{tip}=
-\left(\frac{20}{\sqrt{2}},0,\frac{20}{\sqrt{2}}\right)$$
-
-
-$$\mathbf{p}_{tip}=(14.142,0,14.142)\text{ mm}$$
-
-
-**Case 3: Combined motion**
-
-$$(t,\theta,s)=(12,-30^\circ,50)$$
-
-
-$$\mathbf{p}_{tip}=
+$$
+\mathbf{p}_{tip}=
 \begin{bmatrix}
--50/(2\sqrt{2})\\
--50\sqrt{3}/(2\sqrt{2})\\
-12+50/\sqrt{2}
-\end{bmatrix}$$
+0\ -55\ -5
+\end{bmatrix}
+\text{ mm}
+$$
 
-$$\mathbf{p}_{tip}=(-17.678,-30.619,47.355)\text{ mm}$$
+This case isolates the translation joint while keeping rotation and insertion fixed relative to the reference configuration.
 
-The software implements both forward and inverse kinematics and evaluates all three configurations. Numerical round-trip tests verify that applying inverse kinematics followed by forward kinematics recovers the original target within numerical precision.
+Case 2: Pure rotation
+
+$$
+(t,\theta,d)=(-55,30^\circ,55\sqrt{2})
+$$
+
+$$
+\mathbf{p}_{tip}=
+\begin{bmatrix}
+27.5\
+-\frac{55\sqrt{3}}{2}\
+0
+\end{bmatrix}
+\text{ mm}
+$$
+
+$$
+\mathbf{p}_{tip}=
+(27.500,-47.631,0.000)\text{ mm}
+$$
+
+This case isolates rotation while keeping translation and insertion unchanged.
+
+Case 3: Combined motion
+
+$$
+(t,\theta,d)=(-60,-20^\circ,80)
+$$
+
+$$
+\mathbf{p}_{tip}=
+\begin{bmatrix}
+\frac{80\sin(-20^\circ)}{\sqrt{2}}\
+-\frac{80\cos(20^\circ)}{\sqrt{2}}\
+-60+\frac{80}{\sqrt{2}}
+\end{bmatrix}
+$$
+
+$$
+\mathbf{p}_{tip}=
+(-19.348,-53.157,-3.431)\text{ mm}
+$$
+
+This case tests the simultaneous effects of translation, rotation, and insertion.
+
+The software implements both forward and inverse kinematics and evaluates all three configurations.
+
+### Output
+I recovered all three joint configurations. The forward-kinematics errors were 0, 0, and $3.553\times10^{-15}$ mm, respectively.
+
 
 ## 2. Needle Calibration
 Given the quadratic relationship between insertion depth and lateral deflection:
@@ -68,7 +95,7 @@ where $d$ is insertion depth in millimetres and $\delta$ is lateral displacement
 
 ### Calibration Motion Sequence
 
-Three stationary tracking markers (M1–M3) define the robot coordinate frame, while M4 is attached to the needle tip. The calibration sequence samples insertion depths from 0 to 50 mm in 5 mm increments. This is repeated at four robot configurations:
+Three tracking markers (M1–M3) are rigidly attached to the robot and define its coordinate frame, while M4 is attached to the needle tip. The calibration sequence samples insertion depths from 0 to 50 mm in 5 mm increments. This is repeated at four robot configurations:
 
 | Configuration | Translation (mm) | Robot rotation |
 | ------------- | ---------------: | -------------: |
@@ -85,7 +112,8 @@ $$
 \phi(d)=360^\circ\frac{d}{5}
 $$
 
-The simulation models this rotation separately from the robot's axial rotation joint. The lateral deflection direction rotates around the ideal needle trajectory, producing a progressively widening helical cone. Measurements are taken at complete-revolution intervals, where the needle returns to its initial rotational phase.
+The simulation models this rotation separately from the robot's axial rotation joint. The lateral deflection direction rotates around the ideal needle trajectory, producing a progressively widening helical cone. At the standard measurement intervals, the needle returns to its initial rotational phase after each complete revolution.
+
 
 ### Marker-Frame Registration
 
@@ -142,31 +170,67 @@ This registration removes the effects of robot translation and rotation, allowin
 After registration, the needle-tip displacement relative to its exit point is:
 
 $$
-\Delta\mathbf{p}_i=
-\mathbf{p}_{M4,i}-\mathbf{p}_{exit}
+\Delta\mathbf{p}i=
+\mathbf{p}{M4,i}-\mathbf{p}_{exit}
 $$
 
-The central needle direction is estimated from the Y and Z components of the displacement measurements using least-squares fitting through the known insertion origin.
-
-For insertion depths $d_i$, the Y and Z slopes are:
+The ideal central needle direction is:
 
 $$
-m_y=\frac{\sum_i d_i\Delta y_i}{\sum_i d_i^2}
+\mathbf{u}=
+\begin{bmatrix}
+0\
+-\sin\alpha\
+\cos\alpha
+\end{bmatrix}
 $$
 
+The observed displacement consists of the ideal displacement along the needle trajectory and a lateral deflection component:
+
 $$
-m_z=\frac{\sum_i d_i\Delta z_i}{\sum_i d_i^2}
+\Delta\mathbf{p}_i=d_i\mathbf{u}+\mathbf{r}_i
 $$
 
-The estimated central needle angle is therefore:
+Since the lateral deflection is perpendicular to the ideal needle trajectory:
+
+$$
+\mathbf{r}_i\cdot\mathbf{u}=0
+$$
+
+Taking the dot product of the observed displacement with the ideal direction therefore eliminates the lateral deflection:
+
+$$
+\Delta\mathbf{p}_i\cdot\mathbf{u}=d_i
+$$
+
+Expanding the Y and Z components gives:
+
+$$
+- \Delta y_i\sin\alpha+
+\Delta z_i\cos\alpha=d_i
+$$
+
+Defining $q_1=\sin\alpha$ and $q_2=\cos\alpha$, this can be expressed as a linear least-squares system:
+
+$$
+\begin{bmatrix}
+d_1 \\ d_2 \\ \vdots \\ d_N
+\end{bmatrix}
+$$
+
+The system is solved using least squares, and the resulting vector is normalized to obtain the sine and cosine of the estimated angle.
+
+The central needle angle is then calculated as:
 
 $$
 \boxed{
-\hat{\alpha}=\operatorname{atan2}(-m_y,m_z)
+\hat{\alpha}=\operatorname{atan2}(q_1,q_2)
 }
 $$
 
-This estimates the angle between the central needle trajectory and the robot's positive Z-axis.
+This approach estimates the central trajectory independently of the instantaneous direction of lateral deflection, since any displacement perpendicular to the central needle direction is eliminated through the dot product.
+
+
 
 ### Lateral Deflection Estimation
 
@@ -175,22 +239,31 @@ Once the central needle direction has been estimated, the ideal straight-line tr
 $$
 \mathbf{p}_{ideal}(d_i)=d_i
 \begin{bmatrix}
-0\\-\sin\hat{\alpha}\\\cos\hat{\alpha}
+0 \ -\sin\hat{\alpha} \ \cos\hat{\alpha}
 \end{bmatrix}
 $$
 
-The component of the observed displacement perpendicular to this direction is calculated by removing its projection along the central trajectory:
+The residual displacement from the ideal trajectory is:
 
 $$
 \mathbf{r}_i=
-\Delta\mathbf{p}_i-
-(\Delta\mathbf{p}_i\cdot\mathbf{u})\mathbf{u}
+\Delta\mathbf{p}i-\mathbf{p}_{ideal}(d_i)
+$$
+
+To isolate the component perpendicular to the central trajectory, any residual projection along the needle direction is removed:
+
+$$
+\mathbf{r}_{\perp,i}=
+\mathbf{r}_i-
+(\mathbf{r}_i\cdot\mathbf{u})\mathbf{u}
 $$
 
 The lateral deflection magnitude is:
 
 $$
-\delta_i=\|\mathbf{r}_i\|
+\boxed{
+\delta_i=|\mathbf{r}_{\perp,i}|
+}
 $$
 
 The deflection coefficient is then estimated by fitting the prescribed quadratic model:
@@ -228,6 +301,8 @@ $$
 \hat{\delta}(d)=\hat{c}d^2
 $$
 
+
+
 ### Simulation and Validation
 
 The simulation generates MRI-frame positions for M1–M4 at every calibration configuration. M1–M3 undergo the same rigid transformation as the robot, while M4 additionally moves along the needle trajectory with the prescribed quadratic deflection.
@@ -250,6 +325,5 @@ $$
 \delta(50)=0.001(50)^2=2.5\text{ mm}
 $$
 
-The implementation reports the estimated values, their absolute errors, and the predicted deflection at 50 mm. A graphical comparison plots the simulated deflection measurements, the ground-truth quadratic relationship, and the fitted least-squares curve against insertion depth.
-
-The regression tests additionally verify marker registration across all simulated robot configurations, recovery of the known needle angle and deflection coefficient, and the validity of the calibration inputs.
+### Output
+I estimated an angle of $45.000000^\circ$ (absolute error $7.105\times10^{-15}$°) and a deflection coefficient of $0.001000000$ mm$^{-1}$ (zero error). At 50 mm, I estimated 2.500000 mm of deflection, matching the ground truth.

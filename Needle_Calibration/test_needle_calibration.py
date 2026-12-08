@@ -141,6 +141,17 @@ class NeedleCalibrationTests(unittest.TestCase):
         self.assertAlmostEqual(fit.central_angle_deg, 45.0, places=10)
         self.assertAlmostEqual(fit.deflection_coefficient_per_mm, 0.001, places=12)
 
+    def test_intermediate_depths_recover_angle_with_rotating_deflection(self) -> None:
+        depths_mm = (1, 2, 3, 7, 11, 13, 17)
+        home_steps = tuple(
+            CalibrationStep(0.0, 0.0, float(depth)) for depth in depths_mm
+        )
+        observations = simulate_calibration_observations(home_steps)
+        fit = estimate_needle_calibration(observations)
+
+        self.assertAlmostEqual(fit.central_angle_deg, 45.0, places=10)
+        self.assertAlmostEqual(fit.deflection_coefficient_per_mm, 0.001, places=12)
+
     def test_marker_frame_rejects_collinear_markers(self) -> None:
         with self.assertRaises(ValueError):
             _marker_frame(np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0]]))
@@ -162,6 +173,16 @@ class NeedleCalibrationTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             estimate_needle_calibration(invalid_observation)
+
+    def test_estimator_rejects_zero_central_direction_estimate(self) -> None:
+        steps = (CalibrationStep(0.0, 0.0, 1.0), CalibrationStep(0.0, 0.0, 2.0))
+        observations = simulate_calibration_observations(steps)
+        marker_positions = observations.marker_positions_mri_mm.copy()
+        marker_positions[:, 3, 1:] = 0.0
+        zero_yz_displacements = CalibrationObservations(steps, marker_positions)
+
+        with self.assertRaisesRegex(ValueError, "non-zero central needle direction"):
+            estimate_needle_calibration(zero_yz_displacements)
 
 
 if __name__ == "__main__":

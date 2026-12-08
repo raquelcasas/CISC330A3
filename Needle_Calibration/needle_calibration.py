@@ -186,11 +186,11 @@ def estimate_needle_calibration(
     observations: CalibrationObservations,
 ) -> CalibrationFit:
     """Estimate central angle and lateral quadratic deflection from M1-M4.
+
     M1-M3 recover the robot pose for each MRI observation. The central angle
-    comes from the fitted Y/Z travel slopes. At the sampled 5 mm intervals,
-    the needle completes an integer number of revolutions, returning the
-    lateral deflection to robot +X. Consequently, it does not bias the
-    estimated Y/Z slopes.
+    uses the constraint that lateral deflection is perpendicular to the ideal
+    needle direction, so the registered displacement projected onto that
+    direction equals the known insertion depth.
     """
     depths_mm = np.array(
         [step.insertion_depth_mm for step in observations.steps], dtype=float
@@ -209,15 +209,21 @@ def estimate_needle_calibration(
     tip_positions = robot_markers[:, 3]
     tip_displacements = tip_positions - NEEDLE_EXIT_ROBOT_MM
 
-    # Fit the ideal central direction from tip travel in the YZ plane.
-    # Least-squares slopes through the known insertion origin estimate the
-    # central path in the YZ plane (Math Primer, Part 1).
-    # The repeated poses are useful here: registration puts them in one frame,
-    # so each sample contributes to the same depth-versus-position fit.
-    depth_squared_sum = float(np.dot(depths_mm, depths_mm))
-    y_slope = float(np.dot(depths_mm, tip_displacements[:, 1])) / depth_squared_sum
-    z_slope = float(np.dot(depths_mm, tip_displacements[:, 2])) / depth_squared_sum
-    central_angle_deg = math.degrees(math.atan2(-y_slope, z_slope))
+    # Perpendicular deflection implies Delta_p dot u = depth. For
+    # u = [0, -sin(alpha), cos(alpha)], solve for [sin(alpha), cos(alpha)].
+    direction_system = np.column_stack(
+        (-tip_displacements[:, 1], tip_displacements[:, 2])
+    )
+    direction_components, *_ = np.linalg.lstsq(
+        direction_system, depths_mm, rcond=None
+    )
+    direction_magnitude = float(np.linalg.norm(direction_components))
+    if np.isclose(direction_magnitude, 0.0):
+        raise ValueError("Unable to estimate a non-zero central needle direction.")
+    direction_components /= direction_magnitude
+    central_angle_deg = math.degrees(
+        math.atan2(direction_components[0], direction_components[1])
+    )
 
     direction = _needle_direction(central_angle_deg)
     straight_tip_positions = depths_mm[:, np.newaxis] * direction

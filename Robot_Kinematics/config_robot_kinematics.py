@@ -47,21 +47,21 @@ class GroundTruthCase:
 GROUND_TRUTH_CASES = (
     GroundTruthCase(
         "Pure translation",
-        JointConfiguration(10.0, 0.0, 0.0),
-        (0.0, 0.0, 10.0),
+        JointConfiguration(-60.0, 0.0, 55.0 * math.sqrt(2.0)),
+        (0.0, -55.0, -5.0),
     ),
     GroundTruthCase(
-        "Pure rotation (20 mm insertion held fixed)",
-        JointConfiguration(0.0, 90.0, 20.0),
-        (20.0 / math.sqrt(2.0), 0.0, 20.0 / math.sqrt(2.0)),
+        "Pure rotation",
+        JointConfiguration(-55.0, 30.0, 55.0 * math.sqrt(2.0)),
+        (27.5, -55.0 * math.sqrt(3.0) / 2.0, 0.0),
     ),
     GroundTruthCase(
         "Combined motion",
-        JointConfiguration(12.0, -30.0, 50.0),
+        JointConfiguration(-60.0, -20.0, 80.0),
         (
-            -50.0 / (2.0 * math.sqrt(2.0)),
-            -50.0 * math.sqrt(3.0) / (2.0 * math.sqrt(2.0)),
-            12.0 + 50.0 / math.sqrt(2.0),
+            80.0 * math.sin(math.radians(-20.0)) / math.sqrt(2.0),
+            -80.0 * math.cos(math.radians(20.0)) / math.sqrt(2.0),
+            -60.0 + 80.0 / math.sqrt(2.0),
         ),
     ),
 )
