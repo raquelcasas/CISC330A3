@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from marker_localization import FIGURES, HOME_MARKERS, INK, MARKER_NAMES, ORANGE, TEAL, xyz
+from marker_localization.marker_localization import FIGURES, HOME_MARKERS, INK, MARKER_NAMES, ORANGE, TEAL, xyz
 
 
 TARGETS = {"T1": (-10., -50., 55.), "T2": (10., -60., 55.), "T3": (10., -55., 40.)}

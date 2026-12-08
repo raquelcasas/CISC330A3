@@ -4,8 +4,8 @@ import unittest
 
 import numpy as np
 
-from marker_localization import CASES, DATA, HOME_MARKERS, ground_truth, localize, read_scan
-from targeting_workflow import Joints, TARGETS, forward_tip, inverse_kinematics, predicted_markers
+from marker_localization.marker_localization import CASES, DATA, HOME_MARKERS, ground_truth, localize, read_scan
+from targeting_phantom_test.targeting_workflow import Joints, TARGETS, forward_tip, inverse_kinematics, predicted_markers
 
 
 class MarkerLocalizationChecks(unittest.TestCase):
