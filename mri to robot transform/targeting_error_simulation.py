@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 from config import(
     MARKER_POSITIONS_ROBOT_MM,
@@ -289,9 +290,12 @@ def plot_targeting_error(sigma_values, best_TRE_values, worst_TRE_values, max_ML
     plt.grid(alpha = 0.3)
     plt.tight_layout()
 
-    plt.savefig("targeting_error_simulation.png", dpi = 300)
+    # Save figure in the repo figures folder
+    figures_dir = Path(__file__).resolve().parent / "figures"
+    figures_dir.mkdir(parents = True, exist_ok = True)
 
-    plt.show()
+    plt.savefig(figures_dir / "targeting_error_simulation.png", dpi=300, bbox_inches="tight")
+
 
 # ============================================================
 # MAIN
