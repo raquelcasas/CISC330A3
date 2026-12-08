@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 
 # ============================================================
@@ -10,6 +12,9 @@ MARKER_POSITIONS_ROBOT_MM = np.array([
     [0.0,   0.0, -100.0],   # M2
     [0.0, -10.0,  -20.0]    # M3
 ])
+
+MARKER_NAMES = ("M1", "M2", "M3")
+CAPLET_DIAMETER_MM = 5.0
 
 ROBOT_DIAMETER_MM = 30.0
 ROBOT_RADIUS_MM = ROBOT_DIAMETER_MM / 2
@@ -44,3 +49,10 @@ INITIAL_SIGMA_MM = 0.1
 SIGMA_STEP_MM = 0.01
 
 PROSTATE_CENTRE_Z_MM = 0.0
+
+# ============================================================
+# SHARED REPOSITORY PATHS
+# ============================================================
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+FIGURES = ROOT / "figures"

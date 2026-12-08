@@ -7,13 +7,19 @@ marker positions for T1-T3 and write figures/targeting-workflow/home-and-three-t
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.spatial.transform import Rotation
-
-from marker_localization.marker_localization import FIGURES, HOME_MARKERS, INK, MARKER_NAMES, ORANGE, TEAL, xyz
-
+from utils.config import (
+    FIGURES, MARKER_POSITIONS_ROBOT_MM as HOME_MARKERS, MARKER_NAMES,
+    NEEDLE_ANGLE_DEG, ROBOT_RADIUS_MM, MAX_PROSTATE_RADIUS_MM,
+    PROSTATE_CENTRE_DISTANCE_MM,
+)
+from utils.math_and_transforms import (
+    rotation_matrix_z, homogeneous_transform, transform_points,
+)
+from utils.display import INK, ORANGE, TEAL, xyz
 
 TARGETS = {"T1": (-10., -50., 55.), "T2": (10., -60., 55.), "T3": (10., -55., 40.)}
-NEEDLE_ANGLE = np.deg2rad(45)
+NEEDLE_ANGLE = np.deg2rad(NEEDLE_ANGLE_DEG)
+PHANTOM_CENTRE_Z_MM = 50.0 # Separate from the workspace.py simulation centre.
 HOME_DIRECTION = np.array([0., -np.sin(NEEDLE_ANGLE), np.cos(NEEDLE_ANGLE)])
 
 
@@ -34,8 +40,12 @@ def inverse_kinematics(target):
 
 
 def move_with_shaft(points, joints):
-    rotation = Rotation.from_euler("z", joints.rotation_deg, degrees=True)
-    return rotation.apply(points) + [0., 0., joints.translation_mm]
+    rotation = rotation_matrix_z(np.deg2rad(joints.rotation_deg))
+    T = homogeneous_transform(rotation, [0., 0., joints.translation_mm])
+    points = np.asarray(points, dtype=float)
+    # Preserve the original interface for one point (3,) or many (N, 3).
+    moved = transform_points(np.atleast_2d(points), T)
+    return moved[0] if points.ndim == 1 else moved
 
 
 def predicted_markers(joints):
@@ -73,11 +83,13 @@ def draw_configuration(ax, joints, active):
 
     # Schematic prostate sphere and 30 mm diameter shaft.
     longitude, latitude = np.meshgrid(np.linspace(0, 2*np.pi, 19), np.linspace(0, np.pi, 11))
-    ax.plot_wireframe(50 + 30*np.cos(latitude), 30*np.sin(latitude)*np.cos(longitude),
-                      -55 + 30*np.sin(latitude)*np.sin(longitude), lw=.45,
+    R = MAX_PROSTATE_RADIUS_MM
+    ax.plot_wireframe(PHANTOM_CENTRE_Z_MM + R*np.cos(latitude),
+                      R*np.sin(latitude)*np.cos(longitude),
+                      -PROSTATE_CENTRE_DISTANCE_MM + R*np.sin(latitude)*np.sin(longitude), lw=.45,
                       color="#718797", alpha=.50)
     a, z = np.meshgrid(np.linspace(0, 2*np.pi, 25), [-108., 24.])
-    ax.plot_surface(z + joints.translation_mm, 15*np.cos(a), 15*np.sin(a),
+    ax.plot_surface(z + joints.translation_mm, ROBOT_RADIUS_MM*np.cos(a), ROBOT_RADIUS_MM*np.sin(a),
                     color="#648898", alpha=.13, shade=False)
     ax.plot(z[:, 0] + joints.translation_mm, [0, 0], [0, 0], "--", color=INK, lw=.9)
     markers = predicted_markers(joints)

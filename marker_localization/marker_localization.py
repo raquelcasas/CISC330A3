@@ -6,33 +6,20 @@ validation tables, and write one plot per PDF case to figures/mri-marker-localiz
 
 from dataclasses import dataclass
 from itertools import product
-from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import nnls
 from scipy.signal import find_peaks
 from scipy.spatial.distance import cdist, pdist
-from scipy.spatial.transform import Rotation
+from utils.config import (
+    DATA, FIGURES, MARKER_POSITIONS_ROBOT_MM as HOME_MARKERS,
+    MARKER_NAMES, CAPLET_DIAMETER_MM)
+from utils.math_and_transforms import (
+    rigid_transform_from_points, rotation_matrix_x, rotation_matrix_y,
+    rotation_matrix_z)
 
-
-ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "data"
-FIGURES = ROOT / "figures"
-
-# Assignment geometry in the robot frame, in mm (handout, page 2).
-HOME_MARKERS = np.array([[0., -60., -100.],    # M1
-                         [0.,   0., -100.],    # M2
-                         [0., -10.,  -20.]])   # M3
-MARKER_NAMES = ("M1", "M2", "M3")
-CAPLET_DIAMETER_MM = 5.0
-
-INK, TEAL, ORANGE = "#203747", "#007367", "#ae421a"
-
-
-def xyz(point):
-    return "(" + ", ".join(f"{v:.2f}" for v in point) + ")"
-
+from utils.display import INK, TEAL, ORANGE, xyz
 
 # ---------------------------------------------------------------- localization
 
@@ -100,11 +87,9 @@ def signal_residual(peak_ids, axes):
 
 def inferred_origin(markers):
     """Translation of the least-squares rigid pose fitted to the measured triangle."""
-    home_center = HOME_MARKERS.mean(axis=0)
-    measured_center = markers.mean(axis=0)
-    rotation, _ = Rotation.align_vectors(markers - measured_center, HOME_MARKERS - home_center)
-    return measured_center - rotation.apply(home_center)
-
+    # Fit robot --> MRI: the translation is the robot origin in the MRI frame.
+    T = rigid_transform_from_points(HOME_MARKERS, markers)
+    return T[:3, 3]
 
 def associate_markers(axes, known_origin=None):
     # A candidate 3D point uses one measured center on each axis. Multiple
@@ -170,8 +155,10 @@ CASES = (
 def ground_truth(case):
     # Active rotations about successive fixed scanner axes, in the stated order.
     expected = HOME_MARKERS.copy()
+    rotations = {"x": rotation_matrix_x, "y": rotation_matrix_y, "z": rotation_matrix_z}
     for axis, angle in case.rotations:
-        expected = Rotation.from_euler(axis, angle, degrees=True).apply(expected)
+        R = rotations[axis](np.deg2rad(angle))
+        expected = expected @ R.T
     return expected
 
 
