@@ -107,9 +107,12 @@ $$
 
 The resulting homogeneous transformation is
 
-$$
-T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}R&t\\0&1\end{bmatrix}.
-$$
+```math
+T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}
+R&t \\
+0&1
+\end{bmatrix}.
+```
 
 The algorithm was implemented in [`mri_to_robot.py`](mri_to_robot_transform/mri_to_robot.py) by importing `rigid_transform_from_points()` from [`math_and_transforms.py`](utils/math_and_transforms.py), avoiding duplication of previously developed mathematical functions. The known marker coordinates are imported from `config.py`.
 
@@ -137,9 +140,14 @@ $$p_{\mathrm{rob}}=p_{\mathrm{MRI}}-t.$$
 
 Therefore, the expected MRI-to-robot transformation is:
 
-$$
-T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}1&0&0&-10\\0&1&0&20\\0&0&1&-30\\0&0&0&1\end{bmatrix}.
-$$
+```math
+T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}
+1&0&0&-10 \\
+0&1&0&20 \\
+0&0&1&-30 \\
+0&0&0&1
+\end{bmatrix}.
+```
 
 A translation with nonzero components along all three axes was selected to independently verify translation recovery in each spatial dimension.
 
@@ -147,9 +155,13 @@ A translation with nonzero components along all three axes was selected to indep
 
 The robot was rotated by +90° about the $z$-axis of the MRI frame without any translation. The applied rotation matrix was:
 
-$$
-R_z(90^\circ)=\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}.
-$$
+```math
+R_z(90^\circ)=\begin{bmatrix}
+0&-1&0 \\
+1&0&0 \\
+0&0&1
+\end{bmatrix}.
+```
 
 The simulated MRI marker coordinates were calculated using:
 
@@ -167,9 +179,14 @@ Since the inverse of a rotation matrix is its transpose, the expected transforma
 
 $$R^{-1}=R^T=R_z(-90^\circ).$$
 
-$$
-T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}0&1&0&0\\-1&0&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix}.
-$$
+```math
+T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}
+0&1&0&0 \\
+-1&0&0&0 \\
+0&0&1&0 \\
+0&0&0&1
+\end{bmatrix}.
+```
 
 A 90° rotation was selected to simplify the analytical calculations while independently evaluating the rotational component of the registration algorithm.
 
@@ -189,24 +206,32 @@ $$p_{\mathrm{MRI}}=Rp_{\mathrm{rob}}+t.$$
 
 Rearranging the transformation equation to isolate $p_{\mathrm{rob}}$:
 
-$$
+```math
 \begin{aligned}
 p_{\mathrm{rob}}&=R^T(p_{\mathrm{MRI}}-t)\\
 &=R^Tp_{\mathrm{MRI}}-R^Tt.
 \end{aligned}
-$$
+```
 
 The inverse homogeneous transformation was therefore:
 
-$$
-T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}R^T&-R^Tt\\0&1\end{bmatrix}.
-$$
+```math
+T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}
+R^T&-R^Tt \\
+0&1
+\end{bmatrix}.
+```
 
 Substituting the known rotation and translation:
 
-$$
-T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}0&1&0&20\\-1&0&0&10\\0&0&1&-30\\0&0&0&1\end{bmatrix}.
-$$
+```math
+T_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}
+0&1&0&20 \\
+-1&0&0&10 \\
+0&0&1&-30 \\
+0&0&0&1
+\end{bmatrix}.
+```
 
 The same rotation and translation used in the previous two test cases were selected to simplify the analytical calculations while verifying that the algorithm correctly recovered both components of a combined rigid transformation.
 
@@ -283,12 +308,12 @@ $$d=\sqrt{x^2+y^2}.$$
 
 The minimum and maximum insertion depths are therefore:
 
-$$
+```math
 \begin{aligned}
 d_{\min}&=D-R=55-30=25\ \mathrm{mm},\\
 d_{\max}&=D+R=55+30=85\ \mathrm{mm}.
 \end{aligned}
-$$
+```
 
 Thus, the required insertion depth range is $25.00\leq d\leq85.00$ mm, with $\Delta d=60.00$ mm.
 
@@ -314,12 +339,12 @@ $$\Delta z_{\mathrm{needle}}=\frac{d}{\tan\alpha}=d,\qquad t=z-d.$$
 
 To determine the required translation range, three needle trajectories were considered: a central trajectory passing through the prostate centre and two limiting trajectories tangent to opposite sides of the prostate boundary in the $yz$-plane. The central trajectory requires $t_c=z_c-D$. The limiting trajectories give:
 
-$$
+```math
 \begin{aligned}
 t_{\min}&=z_c-D-R\sqrt{2}=z_c-97.43\ \mathrm{mm},\\
 t_{\max}&=z_c-D+R\sqrt{2}=z_c-12.57\ \mathrm{mm}.
 \end{aligned}
-$$
+```
 
 These are also the extrema over the full spherical target volume: for any target, the pair $(d-D,z-z_c)$ lies within a disk of radius $R$ by the reverse triangle inequality, and the two extrema of $z-d$ are attained in the $yz$-plane.
 
@@ -547,7 +572,12 @@ The simulated MRI marker coordinates were supplied to the `mri_to_robot()` funct
 
 The ground-truth transformation is the identity matrix, but the localization errors introduce inaccuracies into the recovered rotation and translation components:
 
-$$\widehat{T}_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}\widehat R&\widehat t\\0&1\end{bmatrix}.$$
+```math
+\widehat{T}_{\mathrm{rob}\leftarrow\mathrm{MRI}}=\begin{bmatrix}
+\widehat R&\widehat t \\
+0&1
+\end{bmatrix}.
+```
 
 For a target point $P_{\mathrm{MRI}}$, its estimated position in the robot frame was calculated as:
 
