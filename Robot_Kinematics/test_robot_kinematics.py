@@ -15,6 +15,7 @@ from Robot_Kinematics.robot_kinematics import (
 
 class RobotKinematicsTests(unittest.TestCase):
     def test_pure_translation_matches_hand_computed_tip(self) -> None:
+        # With no rotation or insertion, only the Z translation should remain.
         case = GROUND_TRUTH_CASES[0]
         np.testing.assert_allclose(
             forward_kinematics(case.joints), case.target_mm, atol=1e-12
@@ -22,6 +23,7 @@ class RobotKinematicsTests(unittest.TestCase):
         self.assertEqual(inverse_kinematics(case.target_mm), case.joints)
 
     def test_rotation_at_fixed_insertion_matches_hand_computed_tip(self) -> None:
+        # A quarter-turn about +Z brings the home -Y component onto +X.
         case = GROUND_TRUTH_CASES[1]
         expected_tip = np.array(
             [20.0 / math.sqrt(2.0), 0.0, 20.0 / math.sqrt(2.0)]
@@ -46,6 +48,7 @@ class RobotKinematicsTests(unittest.TestCase):
         self.assertAlmostEqual(recovered.insertion_mm, 50.0)
 
     def test_forward_inverse_round_trip_for_multiple_targets(self) -> None:
+        # Check the two functions against each other across all three cases.
         for case in GROUND_TRUTH_CASES:
             with self.subTest(case=case.name):
                 recovered = inverse_kinematics(case.target_mm)
@@ -54,6 +57,8 @@ class RobotKinematicsTests(unittest.TestCase):
                 )
 
     def test_axis_target_uses_zero_insertion_and_rotation(self) -> None:
+        # Rotation is underdetermined at the axis, so inverse kinematics uses
+        # the documented zero-rotation convention there.
         recovered = inverse_kinematics((0.0, 0.0, 27.5))
         self.assertEqual(recovered, JointConfiguration(27.5, 0.0, 0.0))
 

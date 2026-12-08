@@ -20,6 +20,7 @@ from Needle_Calibration.needle_calibration import (
 class NeedleCalibrationTests(unittest.TestCase):
     def test_sequence_samples_depth_in_five_mm_steps_at_multiple_poses(self) -> None:
         sequence = design_calibration_sequence()
+        # Four robot poses times eleven depths (including both endpoints).
         self.assertEqual(len(sequence), 44)
         first_pose = sequence[:11]
         self.assertEqual(first_pose[0], CalibrationStep(0.0, 0.0, 0.0))
@@ -51,6 +52,8 @@ class NeedleCalibrationTests(unittest.TestCase):
                 self.assertAlmostEqual(step.needle_rotation_deg, expected)
 
     def test_deflection_direction_rotates_during_insertion(self) -> None:
+        # One millimetre is intentionally between scan endpoints, so the 72°
+        # spin is visible instead of wrapping back to the same direction.
         observations = simulate_calibration_observations(
             (CalibrationStep(0.0, 0.0, 1.0),)
         )
@@ -113,6 +116,7 @@ class NeedleCalibrationTests(unittest.TestCase):
         observations = simulate_calibration_observations()
         fit = estimate_needle_calibration(observations)
 
+        # These checks make sure pose registration has not changed either fit.
         self.assertAlmostEqual(fit.central_angle_deg, GROUND_TRUTH_ANGLE_DEG, places=10)
         self.assertAlmostEqual(
             fit.deflection_coefficient_per_mm,

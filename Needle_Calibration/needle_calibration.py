@@ -211,7 +211,9 @@ def estimate_needle_calibration(
 
     # Fit the ideal central direction from tip travel in the YZ plane.
     # Least-squares slopes through the known insertion origin estimate the
-    # central path in the YZ plane (Math Primer, Part 1, p. 41).
+    # central path in the YZ plane (Math Primer, Part 1).
+    # The repeated poses are useful here: registration puts them in one frame,
+    # so each sample contributes to the same depth-versus-position fit.
     depth_squared_sum = float(np.dot(depths_mm, depths_mm))
     y_slope = float(np.dot(depths_mm, tip_displacements[:, 1])) / depth_squared_sum
     z_slope = float(np.dot(depths_mm, tip_displacements[:, 2])) / depth_squared_sum
@@ -220,6 +222,8 @@ def estimate_needle_calibration(
     direction = _needle_direction(central_angle_deg)
     straight_tip_positions = depths_mm[:, np.newaxis] * direction
     # The remaining component perpendicular to the axis is lateral bend.
+    # Removing any along-axis residual keeps the bend estimate independent
+    # of small errors in the fitted central direction.
     residuals = tip_displacements - straight_tip_positions
     lateral_residuals = residuals - (
         residuals @ direction
@@ -251,6 +255,7 @@ def create_calibration_figure(
     output_path: Path = FIGURE_PATH,
 ) -> Path:
     """Save measured and fitted deflection against insertion depth."""
+    # Create the output folder here so this also works from a clean checkout.
     output_path.parent.mkdir(parents=True, exist_ok=True)
     figure, axes = plt.subplots(figsize=(7.5, 5.0), constrained_layout=True)
     axes.scatter(
@@ -270,6 +275,8 @@ def create_calibration_figure(
         linestyle="--",
         label="Simulation ground truth: 0.001 d²",
     )
+    # Showing the assignment model and fitted curve together makes bias easy
+    # to spot, rather than relying only on the printed coefficient.
     axes.plot(
         plot_depths,
         fit.deflection_coefficient_per_mm * plot_depths**2,

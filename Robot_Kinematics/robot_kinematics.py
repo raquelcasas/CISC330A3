@@ -23,6 +23,7 @@ from .config_robot_kinematics import (
 
 
 def _point3(point_mm: Sequence[float], name: str) -> NDArray[np.float64]:
+    # Validate once at the API boundary, before any indexing or geometry.
     point = np.asarray(point_mm, dtype=float)
     if point.shape != (3,):
         raise ValueError(f"{name} must contain exactly three coordinates.")
@@ -55,6 +56,8 @@ def forward_kinematics(joints: JointConfiguration) -> NDArray[np.float64]:
     right-hand rule about +Z. Insertion is signed distance along the needle,
     which points toward -Y and +Z at the home angle.
     """
+    # The translation stage moves the needle's origin; insertion then starts
+    # at that point and follows the rotated unit direction.
     needle_origin_mm = np.array([0.0, 0.0, joints.translation_mm])
     return needle_origin_mm + joints.insertion_mm * _home_needle_direction(
         joints.rotation_deg
@@ -73,10 +76,15 @@ def inverse_kinematics(target_mm: Sequence[float]) -> JointConfiguration:
     radial_distance_mm = math.hypot(x_mm, y_mm)
 
     if radial_distance_mm == 0.0:
+        # On the Z axis there is no inserted-needle component to infer, and
+        # rotation cannot be recovered from a point on the axis.
         return JointConfiguration(z_mm, 0.0, 0.0)
 
+    # The projection of the needle has length insertion * sin(angle).
     insertion_mm = radial_distance_mm / math.sin(needle_angle_rad)
+    # atan2 follows this model's +X / -Y rotation convention.
     rotation_deg = math.degrees(math.atan2(x_mm, -y_mm))
+    # Remove the needle's Z contribution to recover the translation stage.
     translation_mm = z_mm - insertion_mm * math.cos(needle_angle_rad)
     return JointConfiguration(translation_mm, rotation_deg, insertion_mm)
 

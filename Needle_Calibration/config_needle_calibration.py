@@ -15,8 +15,10 @@ GROUND_TRUTH_DEFLECTION_COEFFICIENT_PER_MM = 0.001
 INSERTION_STEP_MM = 5.0
 MAX_CALIBRATION_DEPTH_MM = 50.0
 # Needle spin follows insertion depth, independently of robot axial positioning.
+# Reusing the scan step keeps the one-revolution-per-step model in sync with sampling.
 NEEDLE_REVOLUTION_DISTANCE_MM = INSERTION_STEP_MM
 NEEDLE_REVOLUTION_DEG = 360.0
+# Each pair is the robot's Z translation and axial rotation for one scan pass.
 CALIBRATION_POSES = (
     (0.0, 0.0),
     (0.0, 90.0),
@@ -30,8 +32,8 @@ FIGURE_PATH = (
     / "needle-deflection-calibration.png"
 )
 
-# Home marker coordinates (M1, M2, M3) documented in the workspace's
-# marker-localization notes, in robot-frame mm.
+# M1-M3 are fixed to the robot, so they let us undo each robot pose later.
+# Coordinates are the documented home positions in robot-frame millimetres.
 HOME_MARKERS_ROBOT_MM = np.array(
     [
         [0.0, -60.0, -100.0],
@@ -40,6 +42,7 @@ HOME_MARKERS_ROBOT_MM = np.array(
     ],
     dtype=float,
 )
+# The needle exits at the robot origin before insertion starts.
 NEEDLE_EXIT_ROBOT_MM = np.array([0.0, 0.0, 0.0], dtype=float)
 
 

@@ -6,56 +6,23 @@ The MRI-guided robot has three decoupled degrees of freedom: longitudinal transl
 
 ### Forward Kinematics
 
-Starting from the home configuration, the translation stage moves the needle origin along the positive Z-axis by $t$. The needle is then oriented through an axial rotation of $\theta$, followed by insertion of distance $s$ along its fixed-angle trajectory.
+The derivation and diagram for the foward and inverse kinematics can be seen below:
+![kinematics diagram](Robot_Kinematics/kinematics.jpeg)
 
-Using the rotation matrices $R_z(\theta)$ and $R_x(\alpha)$, the needle direction is:
+![kinematics derivation](Robot_Kinematics/kinematics_derivation.jpeg)
 
-
-$$\mathbf{u}(\theta)=
-R_z(\theta)R_x(\alpha)
-\begin{bmatrix}0\\0\\1\end{bmatrix}
-=
-\begin{bmatrix}
-\sin\theta\sin\alpha\\
--\cos\theta\sin\alpha\\
-\cos\alpha
-\end{bmatrix}$$
-
-The resulting needle-tip position in the robot frame is:
-
-$$\boxed{
-\mathbf{p}_{tip}=
-\begin{bmatrix}0\\0\\t\end{bmatrix}
-+s\mathbf{u}(\theta)
-}$$
-
-This provides the Cartesian position of the needle tip for any given translation, rotation, and insertion setting.
 
 ### Inverse Kinematics
-
-For a desired target $\mathbf{p}_{tip}=(x,y,z)$, the joint settings can be obtained by rearranging the forward kinematics equations:
-
-
-$$s=\frac{\sqrt{x^2+y^2}}{\sin\alpha}$$
-
-$$\theta=\operatorname{atan2}(x,-y)$$
-
-$$t=z-s\cos\alpha$$
-
-
 These equations provide an analytical inverse solution without requiring numerical optimization. For targets directly along the robot's Z-axis $(x=y=0)$, insertion and rotation are not uniquely identifiable. The implementation handles this special case by setting insertion and rotation to zero and assigning the target's Z-coordinate to translation.
 
 ### Ground-Truth Validation
 
-Three configurations were constructed and calculated independently to verify the implementation.
+Three configurations were constructed and calculated independently using the derived equations to verify the implementation.
 
-| Case             | Translation (mm) | Rotation | Insertion (mm) |
-| ---------------- | ---------------: | -------: | -------------: |
-| Pure translation |               10 |       0° |              0 |
-| Pure rotation    |                0 |      90° |             20 |
-| Combined motion  |               12 |     −30° |             50 |
+![three cases](Robot_Kinematics/three_cases.jpeg)
+(see below for clearer breakdown):
 
-**Case 1 – Pure translation**
+**Case 1: Pure translation**
 
 
 $$(t,\theta,s)=(10,0^\circ,0)$$
@@ -63,7 +30,7 @@ $$(t,\theta,s)=(10,0^\circ,0)$$
 
 $$\mathbf{p}_{tip}=(0,0,10)\text{ mm}$$
 
-**Case 2 – Pure rotation**
+**Case 2: Pure rotation**
 
 
 $$(t,\theta,s)=(0,90^\circ,20)$$
@@ -76,7 +43,7 @@ $$\mathbf{p}_{tip}=
 $$\mathbf{p}_{tip}=(14.142,0,14.142)\text{ mm}$$
 
 
-**Case 3 – Combined motion**
+**Case 3: Combined motion**
 
 $$(t,\theta,s)=(12,-30^\circ,50)$$
 
@@ -93,12 +60,11 @@ $$\mathbf{p}_{tip}=(-17.678,-30.619,47.355)\text{ mm}$$
 The software implements both forward and inverse kinematics and evaluates all three configurations. Numerical round-trip tests verify that applying inverse kinematics followed by forward kinematics recovers the original target within numerical precision.
 
 ## 2. Needle Calibration
-
-The needle is manufactured from Nitinol, which can progressively bend during insertion due to imperfections in its heat treatment. The assignment specifies a quadratic relationship between insertion depth and lateral deflection:
+Given the quadratic relationship between insertion depth and lateral deflection:
 
 $$\delta(d)=0.001d^2$$
 
-where $d$ is insertion depth in millimetres and $\delta$ is lateral displacement in millimetres. The objective is to estimate both the central needle angle and the deflection coefficient from simulated MRI observations of tracking markers M1–M4.
+where $d$ is insertion depth in millimetres and $\delta$ is lateral displacement in millimetres, both the central needle angle and the deflection coefficient can be estimated from simulated MRI observations of tracking markers M1-M4.
 
 ### Calibration Motion Sequence
 
