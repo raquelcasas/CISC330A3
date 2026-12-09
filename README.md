@@ -8,17 +8,17 @@ This project develops and evaluates an MRI-guided robotic targeting workflow for
 
 ## Contents
 
-| Section | Marks | Implementation |
-|---|---:|---|
-| [1. MRI-to-Robot Transform](#1-mri-to-robot-transform-13-marks) | 13 | [mri_to_robot.py](mri_to_robot_transform/mri_to_robot.py) |
-| [2. Workspace](#2-workspace-5-marks) | 5 | [workspace.py](workspace/workspace.py) |
-| [3. Forward and Inverse Kinematics](#3-forward-and-inverse-kinematics-18-marks) | 18 | Pending integration |
-| [4. Maximum Targeting Error](#4-maximum-targeting-error-6-marks) | 6 | [maximum_targeting_error.py](maximum_targeting_error/maximum_targeting_error.py) |
-| [5. Needle Calibration](#5-needle-calibration-19-marks) | 19 | Pending integration |
-| [6. MRI Marker Localization](#6-mri-marker-localization-19-marks) | 19 | [marker_localization.py](marker_localization/marker_localization.py) |
-| [7. Targeting Error Simulation](#7-targeting-error-simulation-10-marks) | 10 | [targeting_error_simulation.py](targeting_error_simulation/targeting_error_simulation.py) |
-| [8. Phantom Targeting Workflow](#8-phantom-targeting-workflow-10-marks) | 10 | [targeting_workflow.py](targeting_phantom_test/targeting_workflow.py) |
-| **Total** | **100** | |
+| Section                                                                         |   Marks | Implementation                                                                            |
+| ------------------------------------------------------------------------------- | ------: | ----------------------------------------------------------------------------------------- |
+| [1. MRI-to-Robot Transform](#1-mri-to-robot-transform-13-marks)                 |      13 | [mri_to_robot.py](mri_to_robot_transform/mri_to_robot.py)                                 |
+| [2. Workspace](#2-workspace-5-marks)                                            |       5 | [workspace.py](workspace/workspace.py)                                                    |
+| [3. Forward and Inverse Kinematics](#3-forward-and-inverse-kinematics-18-marks) |      18 | [robot_kinematics.py](Robot_Kinematics/robot_kinematics.py)                               |
+| [4. Maximum Targeting Error](#4-maximum-targeting-error-6-marks)                |       6 | [maximum_targeting_error.py](maximum_targeting_error/maximum_targeting_error.py)          |
+| [5. Needle Calibration](#5-needle-calibration-19-marks)                         |      19 | [needle_calibration.py](Needle_Calibration/needle_calibration.py)                         |
+| [6. MRI Marker Localization](#6-mri-marker-localization-19-marks)               |      19 | [marker_localization.py](marker_localization/marker_localization.py)                      |
+| [7. Targeting Error Simulation](#7-targeting-error-simulation-10-marks)         |      10 | [targeting_error_simulation.py](targeting_error_simulation/targeting_error_simulation.py) |
+| [8. Phantom Targeting Workflow](#8-phantom-targeting-workflow-10-marks)         |      10 | [targeting_workflow.py](targeting_phantom_test/targeting_workflow.py)                     |
+| **Total**                                                                       | **100** |                                                                                           |
 
 [AI use in Sections 6 and 8](#ai-use-in-sections-6-and-8)
 
@@ -45,14 +45,14 @@ python -m mri_to_robot_transform.mri_to_robot
 python -m mri_to_robot_transform.test_mri_to_robot
 python -m workspace.workspace
 python -m workspace.test_workspace
+python -m Robot_Kinematics.robot_kinematics
+python -m Needle_Calibration.needle_calibration
 python -m maximum_targeting_error.maximum_targeting_error
 python -m marker_localization.marker_localization
 python -m targeting_error_simulation.targeting_error_simulation
 python -m targeting_phantom_test.targeting_workflow
 python -m unittest -v test_sections_6_8
 ```
-
-<!-- TODO: Add the execution commands for Sections 3 and 5 once their modules are integrated. Verify all commands against the final repository. -->
 
 ### Shared coordinate and insertion conventions
 
@@ -92,10 +92,10 @@ The robot has three tracking markers (M1, M2, M3) whose positions are fixed and 
 **Table 1. Known tracking marker coordinates in the robot frame.**
 
 | Marker | x (mm) | y (mm) | z (mm) |
-|---|---:|---:|---:|
-| M1 | 0 | -60 | -100 |
-| M2 | 0 | 0 | -100 |
-| M3 | 0 | -10 | -20 |
+| ------ | -----: | -----: | -----: |
+| M1     |      0 |    -60 |   -100 |
+| M2     |      0 |      0 |   -100 |
+| M3     |      0 |    -10 |    -20 |
 
 The marker coordinates remain constant in the robot frame, but in the MRI frame they depend on the position and orientation of the robot relative to the MRI scanner. Registering the observed MRI marker coordinates to their known robot-frame coordinates recovers the relative transformation.
 
@@ -131,10 +131,10 @@ $$p_{\mathrm{MRI}}=p_{\mathrm{rob}}+t.$$
 **Table 2. Simulated MRI marker coordinates following pure translation.**
 
 | Marker | x (mm) | y (mm) | z (mm) |
-|---|---:|---:|---:|
-| M1 | 10 | -80 | -70 |
-| M2 | 10 | -20 | -70 |
-| M3 | 10 | -30 | 10 |
+| ------ | -----: | -----: | -----: |
+| M1     |     10 |    -80 |    -70 |
+| M2     |     10 |    -20 |    -70 |
+| M3     |     10 |    -30 |     10 |
 
 To recover the robot-frame coordinates, the applied translation must be reversed:
 
@@ -172,10 +172,10 @@ $$p_{\mathrm{MRI}}=R_z(90^\circ)p_{\mathrm{rob}}.$$
 **Table 3. Simulated MRI marker coordinates following pure rotation.**
 
 | Marker | x (mm) | y (mm) | z (mm) |
-|---|---:|---:|---:|
-| M1 | 60 | 0 | -100 |
-| M2 | 0 | 0 | -100 |
-| M3 | 10 | 0 | -20 |
+| ------ | -----: | -----: | -----: |
+| M1     |     60 |      0 |   -100 |
+| M2     |      0 |      0 |   -100 |
+| M3     |     10 |      0 |    -20 |
 
 Since the inverse of a rotation matrix is its transpose, the expected transformation was obtained by reversing the applied rotation:
 
@@ -201,10 +201,10 @@ $$p_{\mathrm{MRI}}=Rp_{\mathrm{rob}}+t.$$
 **Table 4. Simulated MRI marker coordinates following combined rotation and translation.**
 
 | Marker | x (mm) | y (mm) | z (mm) |
-|---|---:|---:|---:|
-| M1 | 70 | -20 | -70 |
-| M2 | 10 | -20 | -70 |
-| M3 | 20 | -20 | 10 |
+| ------ | -----: | -----: | -----: |
+| M1     |     70 |    -20 |    -70 |
+| M2     |     10 |    -20 |    -70 |
+| M3     |     20 |    -20 |     10 |
 
 Rearranging the transformation equation to isolate $p_{\mathrm{rob}}$:
 
@@ -256,13 +256,13 @@ The robot must be capable of positioning the needle tip at any location within t
 
 The robot coordinate frame was defined with the $z$-axis aligned with the central longitudinal axis of the robot. At zero axial rotation, the needle travels within the $yz$-plane towards the prostate in the negative $y$-direction and positive $z$-direction.
 
-| Parameter | Symbol | Value |
-|---|---|---:|
-| Robot diameter | $D_{\mathrm{rob}}$ | 30 mm |
-| Robot radius | $r_{\mathrm{rob}}$ | 15 mm |
-| Rectal wall thickness | $w$ | 10 mm |
-| Maximum prostate radius | $R$ | 30 mm |
-| Needle exit angle | $\alpha$ | 45° |
+| Parameter               | Symbol             | Value |
+| ----------------------- | ------------------ | ----: |
+| Robot diameter          | $D_{\mathrm{rob}}$ | 30 mm |
+| Robot radius            | $r_{\mathrm{rob}}$ | 15 mm |
+| Rectal wall thickness   | $w$                | 10 mm |
+| Maximum prostate radius | $R$                | 30 mm |
+| Needle exit angle       | $\alpha$           |   45° |
 
 The following assumptions were made:
 
@@ -362,18 +362,103 @@ The analytical equations derived in Sections 2.2–2.4 were implemented in [`wor
 
 **Table 5. Required robot motion ranges to achieve complete geometric coverage of a spherical prostate with a radius of 30 mm.**
 
-| Robot motion | Minimum | Maximum | Total range |
-|---|---:|---:|---:|
-| Axial rotation | -33.06° | 33.06° | 66.11° |
-| Insertion depth parameter | 25.00 mm | 85.00 mm | 60.00 mm |
-| Physical needle trajectory length | 35.36 mm | 120.21 mm | 84.85 mm |
-| Longitudinal translation (relative to home, assuming $z_c=0$) | -97.43 mm | -12.57 mm | 84.85 mm |
+| Robot motion                                                  |   Minimum |   Maximum | Total range |
+| ------------------------------------------------------------- | --------: | --------: | ----------: |
+| Axial rotation                                                |   -33.06° |    33.06° |      66.11° |
+| Insertion depth parameter                                     |  25.00 mm |  85.00 mm |    60.00 mm |
+| Physical needle trajectory length                             |  35.36 mm | 120.21 mm |    84.85 mm |
+| Longitudinal translation (relative to home, assuming $z_c=0$) | -97.43 mm | -12.57 mm |    84.85 mm |
 
 To numerically validate the analytically derived joint limits, a workspace coverage test was implemented in [`test_workspace.py`](workspace/test_workspace.py). A three-dimensional grid with a spacing of 1 mm was generated throughout the spherical prostate volume. The required joint parameters were calculated for each target and compared against the corresponding limits obtained from `workspace.py`. All 113,081 sampled targets were reachable within the calculated joint limits, resulting in 100% coverage of the sampled prostate volume and supporting the manual derivation.
 
 ## 3. Forward and Inverse Kinematics (18 marks)
 
-**Pending integration:** insert the kinematics derivations, implementation, three ground-truth cases and round-trip validation here.
+The MRI-guided robot has three decoupled degrees of freedom: longitudinal translation along the robot's Z-axis, rotation about the Z-axis, and needle insertion. The needle has a fixed nominal angle of $\alpha=45^\circ$ relative to the robot's central axis. The objective is to determine the needle-tip position from a given joint configuration (forward kinematics), and conversely, determine the required joint configuration for a desired target (inverse kinematics).
+
+The implementation is in [`robot_kinematics.py`](Robot_Kinematics/robot_kinematics.py).
+
+### Forward Kinematics
+
+The derivation and diagram for the foward and inverse kinematics can be seen below:
+![kinematics diagram](Robot_Kinematics/kinematics.jpeg)
+
+![kinematics derivation](Robot_Kinematics/kinematics_derivation.jpeg)
+
+
+### Inverse Kinematics
+These equations provide an analytical inverse solution without requiring numerical optimization. For targets directly along the robot's Z-axis $(x=y=0)$, insertion and rotation are not uniquely identifiable. The implementation handles this special case by setting insertion and rotation to zero and assigning the target's Z-coordinate to translation.
+
+### Ground-Truth Validation
+
+Three configurations were constructed and calculated independently using the derived equations to verify the implementation. The configurations satisfy the calculated workspace limits and their resulting target positions lie within the assumed prostate sphere, centred at (0,-55,0) mm with a radius of 30 mm.
+
+Case 1: Pure translation
+
+$$
+(t,\theta,d)=(-60,0^\circ,55\sqrt{2})
+$$
+
+$$
+\mathbf{p}_{tip}=
+\begin{bmatrix}
+0\ -55\ -5
+\end{bmatrix}
+\text{ mm}
+$$
+
+This case isolates the translation joint while keeping rotation and insertion fixed relative to the reference configuration.
+
+Case 2: Pure rotation
+
+$$
+(t,\theta,d)=(-55,30^\circ,55\sqrt{2})
+$$
+
+$$
+\mathbf{p}_{tip}=
+\begin{bmatrix}
+27.5\
+-\frac{55\sqrt{3}}{2}\
+0
+\end{bmatrix}
+\text{ mm}
+$$
+
+$$
+\mathbf{p}_{tip}=
+(27.500,-47.631,0.000)\text{ mm}
+$$
+
+This case isolates rotation while keeping translation and insertion unchanged.
+
+Case 3: Combined motion
+
+$$
+(t,\theta,d)=(-60,-20^\circ,80)
+$$
+
+$$
+\mathbf{p}_{tip}=
+\begin{bmatrix}
+\frac{80\sin(-20^\circ)}{\sqrt{2}}\
+-\frac{80\cos(20^\circ)}{\sqrt{2}}\
+-60+\frac{80}{\sqrt{2}}
+\end{bmatrix}
+$$
+
+$$
+\mathbf{p}_{tip}=
+(-19.348,-53.157,-3.431)\text{ mm}
+$$
+
+This case tests the simultaneous effects of translation, rotation, and insertion.
+
+The software implements both forward and inverse kinematics and evaluates all three configurations.
+
+### Output
+I recovered all three joint configurations. The forward-kinematics errors were 0, 0, and $3.553\times10^{-15}$ mm, respectively.
+
+![Robot kinematics ground-truth tests](figures/robot-kinematics/kinematics-ground-truth-tests.png)
 
 ## 4. Maximum Targeting Error (6 marks)
 
@@ -389,12 +474,12 @@ The following assumptions were made:
 
 **Table 6. Geometric parameters for determining the maximum permissible targeting error.**
 
-| Parameter | Symbol | Value |
-|---|---|---:|
-| Ablation diameter | $D_A$ | 12 mm |
-| Ablation radius | $R_A$ | 6 mm |
-| Lesion diameter | $D_L$ | 6 mm |
-| Lesion radius | $R_L$ | 3 mm |
+| Parameter         | Symbol | Value |
+| ----------------- | ------ | ----: |
+| Ablation diameter | $D_A$  | 12 mm |
+| Ablation radius   | $R_A$  |  6 mm |
+| Lesion diameter   | $D_L$  |  6 mm |
+| Lesion radius     | $R_L$  |  3 mm |
 
 The targeting error is defined as the Euclidean distance between the intended target position, $P_{\mathrm{target}}$, and the actual needle-tip position, $P_{\mathrm{actual}}$:
 
@@ -416,7 +501,250 @@ This calculation was implemented in [`maximum_targeting_error.py`](maximum_targe
 
 ## 5. Needle Calibration (19 marks)
 
-**Pending integration:** insert the calibration motion sequence, angle and deflection estimation, simulated marker observations and numerical and graphical validation here.
+Given the quadratic relationship between insertion depth and lateral deflection:
+
+$$\delta(d)=0.001d^2$$
+
+where $d$ is insertion depth in millimetres and $\delta$ is lateral displacement in millimetres, both the central needle angle and the deflection coefficient can be estimated from simulated MRI observations of tracking markers M1-M4.
+
+The implementation is in [`needle_calibration.py`](Needle_Calibration/needle_calibration.py).
+
+### Calibration Motion Sequence
+
+Three tracking markers (M1–M3) are rigidly attached to the robot and define its coordinate frame, while M4 is attached to the needle tip. The calibration sequence samples insertion depths from 0 to 50 mm in 5 mm increments. This is repeated at four robot configurations:
+
+| Configuration | Translation (mm) | Robot rotation |
+| ------------- | ---------------: | -------------: |
+| 1             |                0 |             0° |
+| 2             |                0 |            90° |
+| 3             |               10 |           180° |
+| 4             |              −10 |           270° |
+
+This produces 44 observations (11 insertion depths across four configurations).
+
+During insertion, the needle completes one full revolution for every 5 mm of forward motion. Its cumulative rotation is therefore:
+
+$$
+\phi(d)=360^\circ\frac{d}{5}
+$$
+
+The simulation models this rotation separately from the robot's axial rotation joint. The lateral deflection direction rotates around the ideal needle trajectory, producing a progressively widening helical cone. At the standard measurement intervals, the needle returns to its initial rotational phase after each complete revolution.
+
+
+### Marker-Frame Registration
+
+Since the robot is translated and rotated during calibration, M4 observations must first be transformed from the MRI frame into the home robot frame. This is accomplished using M1–M3.
+
+Let the three reference marker coordinates in the robot frame be $\mathbf{M}_1,\mathbf{M}_2,\mathbf{M}_3$. An orthonormal basis is constructed:
+
+$$
+\mathbf{i}=
+\frac{\mathbf{M}_2-\mathbf{M}_1}
+{\|\mathbf{M}_2-\mathbf{M}_1\|}
+$$
+
+$$
+\mathbf{k}=
+\frac{\mathbf{i}\times(\mathbf{M}_3-\mathbf{M}_1)}
+{\|\mathbf{i}\times(\mathbf{M}_3-\mathbf{M}_1)\|}
+$$
+
+$$
+\mathbf{j}=\mathbf{k}\times\mathbf{i}
+$$
+
+The reference basis is assembled as:
+
+$$
+B_{ref}=[\mathbf{i}_{ref}\ \mathbf{j}_{ref}\ \mathbf{k}_{ref}]
+$$
+
+The same procedure is applied to the observed MRI marker coordinates to obtain $B_{obs}$. The corresponding centroids are denoted by $\mathbf{c}_{ref}$ and $\mathbf{c}_{obs}$.
+
+The rigid transformation from robot coordinates to MRI coordinates is:
+
+$$
+R=B_{obs}B_{ref}^{T}
+$$
+
+$$
+\mathbf{t}=\mathbf{c}_{obs}-R\mathbf{c}_{ref}
+$$
+
+The inverse transformation is then used to register the observed markers back into the robot frame:
+
+$$
+\boxed{
+\mathbf{p}_{robot}=R^T(\mathbf{p}_{MRI}-\mathbf{t})
+}
+$$
+
+This registration removes the effects of robot translation and rotation, allowing M4 displacement to be evaluated consistently across all calibration configurations.
+
+### Central Needle Angle Estimation
+
+After registration, the needle-tip displacement relative to its exit point is:
+
+$$
+\Delta\mathbf{p}i=
+\mathbf{p}{M4,i}-\mathbf{p}_{exit}
+$$
+
+The ideal central needle direction is:
+
+$$
+\mathbf{u}=
+\begin{bmatrix}
+0\
+-\sin\alpha\
+\cos\alpha
+\end{bmatrix}
+$$
+
+The observed displacement consists of the ideal displacement along the needle trajectory and a lateral deflection component:
+
+$$
+\Delta\mathbf{p}_i=d_i\mathbf{u}+\mathbf{r}_i
+$$
+
+Since the lateral deflection is perpendicular to the ideal needle trajectory:
+
+$$
+\mathbf{r}_i\cdot\mathbf{u}=0
+$$
+
+Taking the dot product of the observed displacement with the ideal direction therefore eliminates the lateral deflection:
+
+$$
+\Delta\mathbf{p}_i\cdot\mathbf{u}=d_i
+$$
+
+Expanding the Y and Z components gives:
+
+$$
+- \Delta y_i\sin\alpha+
+\Delta z_i\cos\alpha=d_i
+$$
+
+Defining $q_1=\sin\alpha$ and $q_2=\cos\alpha$, this can be expressed as a linear least-squares system:
+
+$$
+\begin{bmatrix}
+d_1 \\ d_2 \\ \vdots \\ d_N
+\end{bmatrix}
+$$
+
+The system is solved using least squares, and the resulting vector is normalized to obtain the sine and cosine of the estimated angle.
+
+The central needle angle is then calculated as:
+
+$$
+\boxed{
+\hat{\alpha}=\operatorname{atan2}(q_1,q_2)
+}
+$$
+
+This approach estimates the central trajectory independently of the instantaneous direction of lateral deflection, since any displacement perpendicular to the central needle direction is eliminated through the dot product.
+
+
+
+### Lateral Deflection Estimation
+
+Once the central needle direction has been estimated, the ideal straight-line trajectory is reconstructed:
+
+$$
+\mathbf{p}_{ideal}(d_i)=d_i
+\begin{bmatrix}
+0 \ -\sin\hat{\alpha} \ \cos\hat{\alpha}
+\end{bmatrix}
+$$
+
+The residual displacement from the ideal trajectory is:
+
+$$
+\mathbf{r}_i=
+\Delta\mathbf{p}i-\mathbf{p}_{ideal}(d_i)
+$$
+
+To isolate the component perpendicular to the central trajectory, any residual projection along the needle direction is removed:
+
+$$
+\mathbf{r}_{\perp,i}=
+\mathbf{r}_i-
+(\mathbf{r}_i\cdot\mathbf{u})\mathbf{u}
+$$
+
+The lateral deflection magnitude is:
+
+$$
+\boxed{
+\delta_i=|\mathbf{r}_{\perp,i}|
+}
+$$
+
+The deflection coefficient is then estimated by fitting the prescribed quadratic model:
+
+$$
+\delta_i=cd_i^2
+$$
+
+Using least-squares minimization:
+
+$$
+J(c)=\sum_i(\delta_i-cd_i^2)^2
+$$
+
+Differentiating and setting the result equal to zero gives:
+
+$$
+\frac{dJ}{dc}
+=-2\sum_i d_i^2(\delta_i-cd_i^2)=0
+$$
+
+Therefore, the estimated coefficient is:
+
+$$
+\boxed{
+\hat{c}=
+\frac{\sum_i d_i^2\delta_i}
+{\sum_i d_i^4}
+}
+$$
+
+The fitted deflection relationship is consequently:
+
+$$
+\hat{\delta}(d)=\hat{c}d^2
+$$
+
+
+
+### Simulation and Validation
+
+The simulation generates MRI-frame positions for M1–M4 at every calibration configuration. M1–M3 undergo the same rigid transformation as the robot, while M4 additionally moves along the needle trajectory with the prescribed quadratic deflection.
+
+For this simulation, the initial lateral deflection direction is assumed to be robot +X, perpendicular to the ideal needle trajectory. The direction rotates around the central needle axis according to the prescribed insertion-dependent rotation.
+
+The estimated central angle and deflection coefficient are compared against the known ground truth values:
+
+$$
+\alpha_{GT}=45^\circ
+$$
+
+$$
+c_{GT}=0.001\text{ mm}^{-1}
+$$
+
+At 50 mm insertion, the expected lateral deflection is:
+
+$$
+\delta(50)=0.001(50)^2=2.5\text{ mm}
+$$
+
+### Output
+I estimated an angle of $45.000000^\circ$ (absolute error $7.105\times10^{-15}$°) and a deflection coefficient of $0.001000000$ mm$^{-1}$ (zero error). At 50 mm, I estimated 2.500000 mm of deflection, matching the ground truth.
+
+![Needle calibration lateral deflection](figures/needle-calibration/needle-deflection-calibration.png)
 
 ## 6. MRI Marker Localization (19 marks)
 
@@ -424,14 +752,14 @@ This calculation was implemented in [`maximum_targeting_error.py`](maximum_targe
 
 ### Marker localization rubric
 
-| Rubric criterion | Marks | Where in the code | Evidence for grading |
-|---|---:|---|---|
-| Frequency-encoding approach | 3 | [Detect and center peaks](marker_localization/marker_localization.py) | [How one peak per axis gives a 3D coordinate](#frequency-encoding-approach--3-marks) · [Annotated X, Y and Z traces](figures/mri-marker-localization/case-1-ideal-home.png) |
-| Software module for marker identification and coordinate reconstruction | 5 | [Reconstruct M1–M3](marker_localization/marker_localization.py) · [Score candidate assignments](marker_localization/marker_localization.py) | [How the tracker handles shared peaks, unequal brightness and competing labels](#marker-identification-and-reconstruction--5-marks) |
-| Case 1 · Ideal home | 2 | [Home case](marker_localization/marker_localization.py) | [Predicted vs. measured M1–M3 and their errors](#case-1-results) · [Shared X and Z peaks](figures/mri-marker-localization/case-1-ideal-home.png) |
-| Case 2 · X +30° | 3 | [X rotation case](marker_localization/marker_localization.py) | [Predicted vs. measured M1–M3 and their errors](#case-2-results) · [Shared M1/M3 Y peak](figures/mri-marker-localization/case-2-x30.png) |
-| Case 3 · X +30°, then Z +15° | 3 | [X–Z rotation case](marker_localization/marker_localization.py) · [Fit the scanner origin](marker_localization/marker_localization.py) | [Coordinate errors and comparison of all three near-tied labelings](#case-3-results) · [Readout plot](figures/mri-marker-localization/case-3-x30-z15.png) |
-| Case 4 · X +30°, then Y +30° | 3 | [X–Y rotation case](marker_localization/marker_localization.py) | [Predicted vs. measured M1–M3 and their errors](#case-4-results) · [Three distinct X peaks](figures/mri-marker-localization/case-4-x30-y30.png) |
+| Rubric criterion                                                        | Marks | Where in the code                                                                                                                           | Evidence for grading                                                                                                                                                        |
+| ----------------------------------------------------------------------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frequency-encoding approach                                             |     3 | [Detect and center peaks](marker_localization/marker_localization.py)                                                                       | [How one peak per axis gives a 3D coordinate](#frequency-encoding-approach--3-marks) · [Annotated X, Y and Z traces](figures/mri-marker-localization/case-1-ideal-home.png) |
+| Software module for marker identification and coordinate reconstruction |     5 | [Reconstruct M1–M3](marker_localization/marker_localization.py) · [Score candidate assignments](marker_localization/marker_localization.py) | [How the tracker handles shared peaks, unequal brightness and competing labels](#marker-identification-and-reconstruction--5-marks)                                         |
+| Case 1 · Ideal home                                                     |     2 | [Home case](marker_localization/marker_localization.py)                                                                                     | [Predicted vs. measured M1–M3 and their errors](#case-1-results) · [Shared X and Z peaks](figures/mri-marker-localization/case-1-ideal-home.png)                            |
+| Case 2 · X +30°                                                         |     3 | [X rotation case](marker_localization/marker_localization.py)                                                                               | [Predicted vs. measured M1–M3 and their errors](#case-2-results) · [Shared M1/M3 Y peak](figures/mri-marker-localization/case-2-x30.png)                                    |
+| Case 3 · X +30°, then Z +15°                                            |     3 | [X–Z rotation case](marker_localization/marker_localization.py) · [Fit the scanner origin](marker_localization/marker_localization.py)      | [Coordinate errors and comparison of all three near-tied labelings](#case-3-results) · [Readout plot](figures/mri-marker-localization/case-3-x30-z15.png)                   |
+| Case 4 · X +30°, then Y +30°                                            |     3 | [X–Y rotation case](marker_localization/marker_localization.py)                                                                             | [Predicted vs. measured M1–M3 and their errors](#case-4-results) · [Three distinct X peaks](figures/mri-marker-localization/case-4-x30-y30.png)                             |
 
 For each case, the module rotates the home geometry to get the expected positions, run the same tracker on the matching CSV, and calculate the 3D distance between each expected and measured point. [Ground-truth calculation](marker_localization/marker_localization.py) · [Measurement and error calculation](marker_localization/marker_localization.py)
 
@@ -459,11 +787,11 @@ The prediction ([`ground_truth`](marker_localization/marker_localization.py)) st
 
 #### Case 1 · Ideal home · 2 marks
 
-| Marker | Predicted XYZ (mm) | Measured XYZ (mm) | 3D error (mm) |
-|---|---|---|---:|
-| M1 | (0.00, -60.00, -100.00) | (1.39, -60.24, -98.85) | 1.82 |
-| M2 | (0.00, 0.00, -100.00) | (1.39, -0.13, -98.85) | 1.81 |
-| M3 | (0.00, -10.00, -20.00) | (1.39, -10.51, -18.98) | 1.80 |
+| Marker | Predicted XYZ (mm)      | Measured XYZ (mm)      | 3D error (mm) |
+| ------ | ----------------------- | ---------------------- | ------------: |
+| M1     | (0.00, -60.00, -100.00) | (1.39, -60.24, -98.85) |          1.82 |
+| M2     | (0.00, 0.00, -100.00)   | (1.39, -0.13, -98.85)  |          1.81 |
+| M3     | (0.00, -10.00, -20.00)  | (1.39, -10.51, -18.98) |          1.80 |
 
 All three markers share the X peak at 1.39 mm, and M1/M2 share the Z peak at −98.85 mm. The distinct Y peaks separate the three labels.
 
@@ -473,11 +801,11 @@ All three markers share the X peak at 1.39 mm, and M1/M2 share the Z peak at −
 
 #### Case 2 · X +30° · 3 marks
 
-| Marker | Predicted XYZ (mm) | Measured XYZ (mm) | 3D error (mm) |
-|---|---|---|---:|
-| M1 | (0.00, -1.96, -116.60) | (1.40, -1.67, -115.07) | 2.09 |
-| M2 | (0.00, 50.00, -86.60) | (1.40, 49.65, -85.65) | 1.72 |
-| M3 | (0.00, 1.34, -22.32) | (1.40, -1.67, -22.13) | 3.32 |
+| Marker | Predicted XYZ (mm)     | Measured XYZ (mm)      | 3D error (mm) |
+| ------ | ---------------------- | ---------------------- | ------------: |
+| M1     | (0.00, -1.96, -116.60) | (1.40, -1.67, -115.07) |          2.09 |
+| M2     | (0.00, 50.00, -86.60)  | (1.40, 49.65, -85.65)  |          1.72 |
+| M3     | (0.00, 1.34, -22.32)   | (1.40, -1.67, -22.13)  |          3.32 |
 
 All three markers share the X peak at 1.40 mm. M1 and M3 lie close enough in Y to produce one shared peak at −1.67 mm, which is why M3 has the largest error.
 
@@ -487,19 +815,19 @@ All three markers share the X peak at 1.40 mm. M1 and M3 lie close enough in Y t
 
 #### Case 3 · X +30°, then Z +15° · 3 marks
 
-| Marker | Predicted XYZ (mm) | Measured XYZ (mm) | 3D error (mm) |
-|---|---|---|---:|
-| M1 | (0.51, -1.89, -116.60) | (1.78, -1.60, -115.10) | 2.00 |
-| M2 | (-12.94, 48.30, -86.60) | (-12.24, 48.29, -85.66) | 1.18 |
-| M3 | (-0.35, 1.29, -22.32) | (1.78, -1.60, -22.14) | 3.60 |
+| Marker | Predicted XYZ (mm)      | Measured XYZ (mm)       | 3D error (mm) |
+| ------ | ----------------------- | ----------------------- | ------------: |
+| M1     | (0.51, -1.89, -116.60)  | (1.78, -1.60, -115.10)  |          2.00 |
+| M2     | (-12.94, 48.30, -86.60) | (-12.24, 48.29, -85.66) |          1.18 |
+| M3     | (-0.35, 1.29, -22.32)   | (1.78, -1.60, -22.14)   |          3.60 |
 
 M1 and M3 share both the X peak (1.78 mm) and the Y peak (−1.60 mm). Three labelings explain the signals nearly equally well, and the known scanner pivot resolves the tie:
 
-| Labeling | Fitted origin, distance from scanner zero (mm) |
-|---|---:|
-| Selected (table above) | 3.54 |
-| M3 at (-12.24, -1.60, -22.14) | 15.62 |
-| M2 at (1.78, 48.29, -85.66) and M3 at (-12.24, -1.60, -22.14) | 15.89 |
+| Labeling                                                      | Fitted origin, distance from scanner zero (mm) |
+| ------------------------------------------------------------- | ---------------------------------------------: |
+| Selected (table above)                                        |                                           3.54 |
+| M3 at (-12.24, -1.60, -22.14)                                 |                                          15.62 |
+| M2 at (1.78, 48.29, -85.66) and M3 at (-12.24, -1.60, -22.14) |                                          15.89 |
 
 ![Case 3 annotated X, Y and Z readouts](figures/mri-marker-localization/case-3-x30-z15.png)
 
@@ -507,11 +835,11 @@ M1 and M3 share both the X peak (1.78 mm) and the Y peak (−1.60 mm). Three lab
 
 #### Case 4 · X +30°, then Y +30° · 3 marks
 
-| Marker | Predicted XYZ (mm) | Measured XYZ (mm) | 3D error (mm) |
-|---|---|---|---:|
-| M1 | (-58.30, -1.96, -100.98) | (-56.94, -1.17, -99.32) | 2.29 |
-| M2 | (-43.30, 50.00, -75.00) | (-41.82, 49.72, -74.22) | 1.70 |
-| M3 | (-11.16, 1.34, -19.33) | (-12.14, -1.17, -18.67) | 2.78 |
+| Marker | Predicted XYZ (mm)       | Measured XYZ (mm)       | 3D error (mm) |
+| ------ | ------------------------ | ----------------------- | ------------: |
+| M1     | (-58.30, -1.96, -100.98) | (-56.94, -1.17, -99.32) |          2.29 |
+| M2     | (-43.30, 50.00, -75.00)  | (-41.82, 49.72, -74.22) |          1.70 |
+| M3     | (-11.16, 1.34, -19.33)   | (-12.14, -1.17, -18.67) |          2.78 |
 
 The second rotation preserves Y and separates all three X peaks. M1 and M3 still share the Y peak at −1.17 mm.
 
@@ -539,18 +867,18 @@ The following assumptions were made:
 
 **Table 7. Parameters used in the targeting error simulation.**
 
-| Parameter | Value |
-|---|---|
-| Prostate radius | 30 mm |
-| Prostate centre | (0, -55, 0) mm |
-| Workspace grid spacing | 2 mm |
-| Initial $\sigma$ for workspace search | 0.1 mm |
-| Number of trials for workspace search | 2,000 |
-| Number of trials per $\sigma$ in error sweep | 10,000 |
-| $\sigma$ increment | 0.01 mm |
-| Statistical criterion | 95th-percentile TRE |
-| Maximum allowable TRE | 3 mm |
-| Random seed (ensures reproducibility) | 42 |
+| Parameter                                    | Value               |
+| -------------------------------------------- | ------------------- |
+| Prostate radius                              | 30 mm               |
+| Prostate centre                              | (0, -55, 0) mm      |
+| Workspace grid spacing                       | 2 mm                |
+| Initial $\sigma$ for workspace search        | 0.1 mm              |
+| Number of trials for workspace search        | 2,000               |
+| Number of trials per $\sigma$ in error sweep | 10,000              |
+| $\sigma$ increment                           | 0.01 mm             |
+| Statistical criterion                        | 95th-percentile TRE |
+| Maximum allowable TRE                        | 3 mm                |
+| Random seed (ensures reproducibility)        | 42                  |
 
 ### 7.2 Marker localization error and propagation
 
@@ -621,12 +949,12 @@ The identified best and worst target locations and their corresponding 95th-perc
 
 **Table 8. Best and worst target locations within the prostate workspace at a marker localization uncertainty of 0.1 mm.**
 
-| Parameter | Best target | Worst target |
-|---|---:|---:|
-| x-coordinate (mm) | 0 | 0 |
-| y-coordinate (mm) | -37 | -77 |
-| z-coordinate (mm) | -24 | 20 |
-| 95th-percentile TRE (mm) | 0.2558 | 0.5221 |
+| Parameter                | Best target | Worst target |
+| ------------------------ | ----------: | -----------: |
+| x-coordinate (mm)        |           0 |            0 |
+| y-coordinate (mm)        |         -37 |          -77 |
+| z-coordinate (mm)        |         -24 |           20 |
+| 95th-percentile TRE (mm) |      0.2558 |       0.5221 |
 
 The best target was located on the side of the prostate closest to the tracking marker configuration, while the worst target was located farther from the markers. This is consistent with the spatial dependence of rigid registration errors, where rotational inaccuracies generally produce larger positional displacements at targets farther from the marker configuration.
 
@@ -671,16 +999,16 @@ As marker localization uncertainty increased, TRE increased approximately linear
 **Table 9. Comparison of 95th-percentile TRE at the best and worst target locations for increasing marker localization uncertainty.**
 
 | $\sigma$ (mm) | Best TRE95 (mm) | Worst TRE95 (mm) |
-|---:|---:|---:|
-| 0.00 | 0.0000 | 0.0000 |
-| 0.10 | 0.2577 | 0.5037 |
-| 0.20 | 0.5151 | 1.0090 |
-| 0.30 | 0.7715 | 1.5162 |
-| 0.40 | 1.0288 | 2.0224 |
-| 0.50 | 1.2862 | 2.5292 |
-| 0.55 | 1.4152 | 2.7824 |
-| **0.59** | **1.5183** | **2.9855** |
-| 0.60 | 1.5441 | 3.0366 |
+| ------------: | --------------: | ---------------: |
+|          0.00 |          0.0000 |           0.0000 |
+|          0.10 |          0.2577 |           0.5037 |
+|          0.20 |          0.5151 |           1.0090 |
+|          0.30 |          0.7715 |           1.5162 |
+|          0.40 |          1.0288 |           2.0224 |
+|          0.50 |          1.2862 |           2.5292 |
+|          0.55 |          1.4152 |           2.7824 |
+|      **0.59** |      **1.5183** |       **2.9855** |
+|          0.60 |          1.5441 |           3.0366 |
 
 At $\sigma=0.59$ mm, the 95th-percentile TRE at the worst target was 2.9855 mm, satisfying the maximum permissible TRE criterion. Increasing $\sigma$ to 0.60 mm resulted in a 95th-percentile TRE of 3.0366 mm at the worst target, exceeding the allowable threshold.
 
@@ -710,13 +1038,13 @@ The 0.59 mm maxMLE is a per-coordinate Gaussian standard deviation under the sta
 
 ### Targeting workflow rubric
 
-| Rubric criterion | Marks | Where in the code | Evidence for grading |
-|---|---:|---|---|
-| Experimental frame and targets | 2 | [Home marker coordinates](utils/config.py) · [T1–T3 and home needle direction](targeting_phantom_test/targeting_workflow.py) | [Coincident home frames and axis conventions](#experimental-frame-and-targets--2-marks) · [Target XYZ column](#target-specific-inverse-kinematics--2-marks) |
-| Target-specific inverse kinematics | 2 | [Calculate the three joint settings](targeting_phantom_test/targeting_workflow.py) | [Equations and the translation, rotation and insertion for each lesion](#target-specific-inverse-kinematics--2-marks) |
-| Predicted marker positions | 2 | [Apply shaft motion](targeting_phantom_test/targeting_workflow.py) · [Predict M1–M3](targeting_phantom_test/targeting_workflow.py) | [Nine post-motion positions in the MRI frame](#predicted-marker-positions--2-marks) |
-| 3D scene and configurations | 2 | [Draw one configuration](targeting_phantom_test/targeting_workflow.py) · [Assemble the four panels](targeting_phantom_test/targeting_workflow.py) | [Home and the three inserted-needle configurations](figures/targeting-workflow/home-and-three-targets.png) |
-| Verification narrative | 2 | [Calculate the forward tip](targeting_phantom_test/targeting_workflow.py) · [Check tip against target](targeting_phantom_test/targeting_workflow.py) | [Pre-insertion marker check and post-insertion MRI check](#verification-narrative--2-marks) · [Simulated tip errors for T1–T3](#target-specific-inverse-kinematics--2-marks) |
+| Rubric criterion                   | Marks | Where in the code                                                                                                                                    | Evidence for grading                                                                                                                                                         |
+| ---------------------------------- | ----: | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Experimental frame and targets     |     2 | [Home marker coordinates](utils/config.py) · [T1–T3 and home needle direction](targeting_phantom_test/targeting_workflow.py)                         | [Coincident home frames and axis conventions](#experimental-frame-and-targets--2-marks) · [Target XYZ column](#target-specific-inverse-kinematics--2-marks)                  |
+| Target-specific inverse kinematics |     2 | [Calculate the three joint settings](targeting_phantom_test/targeting_workflow.py)                                                                   | [Equations and the translation, rotation and insertion for each lesion](#target-specific-inverse-kinematics--2-marks)                                                        |
+| Predicted marker positions         |     2 | [Apply shaft motion](targeting_phantom_test/targeting_workflow.py) · [Predict M1–M3](targeting_phantom_test/targeting_workflow.py)                   | [Nine post-motion positions in the MRI frame](#predicted-marker-positions--2-marks)                                                                                          |
+| 3D scene and configurations        |     2 | [Draw one configuration](targeting_phantom_test/targeting_workflow.py) · [Assemble the four panels](targeting_phantom_test/targeting_workflow.py)    | [Home and the three inserted-needle configurations](figures/targeting-workflow/home-and-three-targets.png)                                                                   |
+| Verification narrative             |     2 | [Calculate the forward tip](targeting_phantom_test/targeting_workflow.py) · [Check tip against target](targeting_phantom_test/targeting_workflow.py) | [Pre-insertion marker check and post-insertion MRI check](#verification-narrative--2-marks) · [Simulated tip errors for T1–T3](#target-specific-inverse-kinematics--2-marks) |
 
 ### Experimental frame and targets · 2 marks
 
@@ -728,19 +1056,19 @@ For the targeting section, we used inverse kinematics ([`inverse_kinematics`](ta
 
 For target $(x,y,z)$, let $r=\sqrt{x^2+y^2}$ be its perpendicular distance from the shaft. The three joint settings are calculated as follows.
 
-| Joint setting | Formula | Unit |
-|---|---|---|
-| Rotation about the shaft | `θ = degrees(atan2(x, −y))` | degrees |
-| Insertion along the needle | `s = r / sin(45°)` | mm |
-| Translation along Z | `t = z − s × cos(45°)` | mm |
+| Joint setting              | Formula                     | Unit    |
+| -------------------------- | --------------------------- | ------- |
+| Rotation about the shaft   | `θ = degrees(atan2(x, −y))` | degrees |
+| Insertion along the needle | `s = r / sin(45°)`          | mm      |
+| Translation along Z        | `t = z − s × cos(45°)`      | mm      |
 
 The table reports insertion $s$ as distance along the needle. The page 2 handout diagram writes the unrotated tip as M4 = $(0,-d,d)$. At 45°, its per-axis depth is $d=s/\sqrt{2}$. For T1, 72.11 mm of needle travel gives a depth of 50.99 mm.
 
-| Target | Target XYZ (mm) | Translation (mm) | Rotation (°) | Insertion along needle (mm) | Forward tip XYZ (mm) | Tip error (mm) |
-|---|---|---:|---:|---:|---|---:|
-| T1 | (-10.00, -50.00, 55.00) | 4.01 | -11.31 | 72.11 | (-10.00, -50.00, 55.00) | 7.11e-15 |
-| T2 | (10.00, -60.00, 55.00) | -5.83 | 9.46 | 86.02 | (10.00, -60.00, 55.00) | 0.00e+00 |
-| T3 | (10.00, -55.00, 40.00) | -15.90 | 10.30 | 79.06 | (10.00, -55.00, 40.00) | 1.78e-15 |
+| Target | Target XYZ (mm)         | Translation (mm) | Rotation (°) | Insertion along needle (mm) | Forward tip XYZ (mm)    | Tip error (mm) |
+| ------ | ----------------------- | ---------------: | -----------: | --------------------------: | ----------------------- | -------------: |
+| T1     | (-10.00, -50.00, 55.00) |             4.01 |       -11.31 |                       72.11 | (-10.00, -50.00, 55.00) |       7.11e-15 |
+| T2     | (10.00, -60.00, 55.00)  |            -5.83 |         9.46 |                       86.02 | (10.00, -60.00, 55.00)  |       0.00e+00 |
+| T3     | (10.00, -55.00, 40.00)  |           -15.90 |        10.30 |                       79.06 | (10.00, -55.00, 40.00)  |       1.78e-15 |
 
 T2 and T3 need positive rotation because they lie on the other side of the home needle plane from T1. Tip errors at this scale can round to zero or a few quadrillionths of a millimetre across numerical libraries.
 
@@ -748,11 +1076,11 @@ T2 and T3 need positive rotation because they lie on the other side of the home 
 
 M1, M2 and M3 are attached to the shaft, so insertion does not move them. For each target, the module rotates their home coordinates around Z and then shifts them by the shaft translation along Z using the shared homogeneous transformation and point transformation functions ([`predicted_markers`](targeting_phantom_test/targeting_workflow.py)). The needle tip then advances by the insertion distance while the markers stay in the aimed shaft position. All coordinates are reported in the fixed MRI frame.
 
-| Target | M1 XYZ (mm) | M2 XYZ (mm) | M3 XYZ (mm) |
-|---|---|---|---|
-| T1 | (-11.77, -58.83, -95.99) | (0.00, 0.00, -95.99) | (-1.96, -9.81, -15.99) |
-| T2 | (9.86, -59.18, -105.83) | (0.00, 0.00, -105.83) | (1.64, -9.86, -25.83) |
-| T3 | (10.73, -59.03, -115.90) | (0.00, 0.00, -115.90) | (1.79, -9.84, -35.90) |
+| Target | M1 XYZ (mm)              | M2 XYZ (mm)           | M3 XYZ (mm)            |
+| ------ | ------------------------ | --------------------- | ---------------------- |
+| T1     | (-11.77, -58.83, -95.99) | (0.00, 0.00, -95.99)  | (-1.96, -9.81, -15.99) |
+| T2     | (9.86, -59.18, -105.83)  | (0.00, 0.00, -105.83) | (1.64, -9.86, -25.83)  |
+| T3     | (10.73, -59.03, -115.90) | (0.00, 0.00, -115.90) | (1.79, -9.84, -35.90)  |
 
 ### 3D scene and configurations · 2 marks
 
